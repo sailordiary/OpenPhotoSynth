@@ -39,3 +39,35 @@ jobs:
         run: |
           npx playwright install --with-deps chromium
           npm run e2e
+
+  wasm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [simd, scalar]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .cache/web-sfm/toolchains
+            .cache/web-sfm/build
+          key: opencv-${{ runner.os }}-${{ runner.arch }}-${{ matrix.variant }}-${{ hashFiles('scripts/build_wasm.sh') }}
+      - name: Compile OpenCV and browser geometry
+        env:
+          WEB_SFM_VARIANT: ${{ matrix.variant }}
+        run: bash scripts/build_wasm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: solver-${{ matrix.variant }}
+          path: .cache/web-sfm/out/
+          if-no-files-found: error
+          retention-days: 2
