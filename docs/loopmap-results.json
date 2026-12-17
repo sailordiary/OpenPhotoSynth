@@ -1,0 +1,789 @@
+{
+  "date": "2026-12-17",
+  "device": "RTX 4090 D",
+  "torch": "2.13.0+cu130",
+  "loopmapRevision": "1e0c48fea89e2ff5269f3fb9b366af635381d354",
+  "loopmapCheckpointSHA256": "7ac34169981e2846142595f1a4080a22134b68b6a9e8f41e391d103ed3621e57",
+  "runs": {
+    "park": {
+      "mode": "classic",
+      "title": "空中花园",
+      "refine": false,
+      "cache": "cold",
+      "assetOrderSHA256": "506ebe517325456a43db9606896c4453fece217cbc1ad2321f1b6c1a35fb77a8",
+      "solv3r": {
+        "actualBackend": "Solv3R",
+        "fallback": "none",
+        "solveSeconds": 11.434,
+        "buildSceneSeconds": 0.014,
+        "peakHostMiB": 2512.43,
+        "peakTorchAllocatedMiB": 991.88,
+        "peakTorchReservedMiB": 2110.0,
+        "peakCudaProcessMiB": 2552,
+        "reprojection": {
+          "medianPx": 0.358,
+          "p90Px": 0.929,
+          "observations": 35434
+        },
+        "registration": {
+          "registered": 39,
+          "unregistered": 0,
+          "total": 39,
+          "groups": 1,
+          "largestGroup": 39,
+          "depthViews": 39,
+          "points": 73967
+        },
+        "solv3rWindows": 3,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 250,
+        "loopClosures": 1,
+        "bridgeTracks": 2358,
+        "warnings": [],
+        "landmarks": {
+          "sharedCoordinates": true,
+          "fitPx": {
+            "n": 54,
+            "median": 1.6828,
+            "p90": 4.6733,
+            "max": 16.9232
+          },
+          "heldOutGroupPx": {
+            "n": 54,
+            "median": 3.0291,
+            "p90": 11.0729,
+            "max": 21.2783
+          },
+          "heldOutGroupProjectionFailures": 0,
+          "depthAbsolutePercent": {
+            "n": 47,
+            "median": 0.8316,
+            "p90": 4.9414,
+            "max": 7.7394
+          },
+          "depthBackprojectionDistance": {
+            "n": 47,
+            "median": 0.0192,
+            "p90": 0.0692,
+            "max": 0.0986
+          },
+          "depthCrossGroupPx": {
+            "n": 282,
+            "median": 4.4573,
+            "p90": 14.1373,
+            "max": 40.2844
+          },
+          "depthCrossGroupProjectionFailures": 0,
+          "highConfidence": {
+            "fitPx": {
+              "n": 36,
+              "median": 1.5124,
+              "p90": 2.5381,
+              "max": 3.8845
+            },
+            "heldOutGroupPx": {
+              "n": 36,
+              "median": 2.2409,
+              "p90": 4.2784,
+              "max": 5.5815
+            },
+            "depthAbsolutePercent": {
+              "n": 34,
+              "median": 0.7724,
+              "p90": 4.9565,
+              "max": 7.7394
+            },
+            "expectedObservations": 36
+          },
+          "missingObservationCount": 0
+        }
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap",
+        "fallback": "none",
+        "solveSeconds": 18.066,
+        "buildSceneSeconds": 0.014,
+        "peakHostMiB": 9445.31,
+        "peakTorchAllocatedMiB": 3041.93,
+        "peakTorchReservedMiB": 3180.0,
+        "peakCudaProcessMiB": 3622,
+        "reprojection": {
+          "medianPx": 0.253,
+          "p90Px": 0.7,
+          "observations": 36541
+        },
+        "registration": {
+          "registered": 39,
+          "unregistered": 0,
+          "total": 39,
+          "groups": 1,
+          "largestGroup": 39,
+          "depthViews": 39,
+          "points": 74628
+        },
+        "loopmapWindows": 3,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 255,
+        "loopClosures": 1,
+        "bridgeTracks": 2922,
+        "warnings": [],
+        "iterationHistogram": {
+          "4": 2,
+          "5": 1
+        },
+        "adaptiveStops": 3,
+        "landmarks": {
+          "sharedCoordinates": true,
+          "fitPx": {
+            "n": 54,
+            "median": 1.5836,
+            "p90": 5.1317,
+            "max": 18.9579
+          },
+          "heldOutGroupPx": {
+            "n": 54,
+            "median": 2.3122,
+            "p90": 11.54,
+            "max": 23.1999
+          },
+          "heldOutGroupProjectionFailures": 0,
+          "depthAbsolutePercent": {
+            "n": 54,
+            "median": 2.0434,
+            "p90": 4.9314,
+            "max": 7.829
+          },
+          "depthBackprojectionDistance": {
+            "n": 54,
+            "median": 0.0365,
+            "p90": 0.0887,
+            "max": 0.1025
+          },
+          "depthCrossGroupPx": {
+            "n": 324,
+            "median": 7.8395,
+            "p90": 23.7211,
+            "max": 48.9825
+          },
+          "depthCrossGroupProjectionFailures": 0,
+          "highConfidence": {
+            "fitPx": {
+              "n": 36,
+              "median": 0.9996,
+              "p90": 2.1692,
+              "max": 2.9872
+            },
+            "heldOutGroupPx": {
+              "n": 36,
+              "median": 1.5759,
+              "p90": 3.3514,
+              "max": 4.1715
+            },
+            "depthAbsolutePercent": {
+              "n": 36,
+              "median": 2.3802,
+              "p90": 5.0599,
+              "max": 6.4679
+            },
+            "expectedObservations": 36
+          },
+          "missingObservationCount": 0
+        }
+      }
+    },
+    "park-refined": {
+      "mode": "classic",
+      "title": "空中花园",
+      "refine": true,
+      "cache": "cold",
+      "assetOrderSHA256": "506ebe517325456a43db9606896c4453fece217cbc1ad2321f1b6c1a35fb77a8",
+      "solv3r": {
+        "actualBackend": "Solv3R",
+        "fallback": "none",
+        "solveSeconds": 17.994,
+        "buildSceneSeconds": 0.015,
+        "peakHostMiB": 5303.48,
+        "peakTorchAllocatedMiB": 1485.27,
+        "peakTorchReservedMiB": 2120.0,
+        "peakCudaProcessMiB": 2572,
+        "reprojection": {
+          "medianPx": 0.265,
+          "p90Px": 0.725,
+          "observations": 35079
+        },
+        "registration": {
+          "registered": 39,
+          "unregistered": 0,
+          "total": 39,
+          "groups": 1,
+          "largestGroup": 39,
+          "depthViews": 39,
+          "points": 74010
+        },
+        "solv3rWindows": 3,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 254,
+        "loopClosures": 1,
+        "bridgeTracks": 2335,
+        "baCameras": 39,
+        "mogeDepthViews": 39,
+        "warnings": [],
+        "landmarks": {
+          "sharedCoordinates": true,
+          "fitPx": {
+            "n": 54,
+            "median": 1.8136,
+            "p90": 4.2253,
+            "max": 17.4212
+          },
+          "heldOutGroupPx": {
+            "n": 54,
+            "median": 3.3862,
+            "p90": 10.3687,
+            "max": 21.6278
+          },
+          "heldOutGroupProjectionFailures": 0,
+          "depthAbsolutePercent": {
+            "n": 54,
+            "median": 1.5014,
+            "p90": 4.0521,
+            "max": 7.5491
+          },
+          "depthBackprojectionDistance": {
+            "n": 54,
+            "median": 0.0236,
+            "p90": 0.0705,
+            "max": 0.0957
+          },
+          "depthCrossGroupPx": {
+            "n": 324,
+            "median": 5.3529,
+            "p90": 17.3057,
+            "max": 39.3153
+          },
+          "depthCrossGroupProjectionFailures": 0,
+          "highConfidence": {
+            "fitPx": {
+              "n": 36,
+              "median": 1.304,
+              "p90": 2.7244,
+              "max": 3.9819
+            },
+            "heldOutGroupPx": {
+              "n": 36,
+              "median": 2.434,
+              "p90": 4.2647,
+              "max": 6.2061
+            },
+            "depthAbsolutePercent": {
+              "n": 36,
+              "median": 1.1794,
+              "p90": 4.033,
+              "max": 4.9885
+            },
+            "expectedObservations": 36
+          },
+          "missingObservationCount": 0
+        }
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap",
+        "fallback": "none",
+        "solveSeconds": 24.532,
+        "buildSceneSeconds": 0.013,
+        "peakHostMiB": 9444.84,
+        "peakTorchAllocatedMiB": 3041.93,
+        "peakTorchReservedMiB": 3180.0,
+        "peakCudaProcessMiB": 3632,
+        "reprojection": {
+          "medianPx": 0.224,
+          "p90Px": 0.648,
+          "observations": 36347
+        },
+        "registration": {
+          "registered": 39,
+          "unregistered": 0,
+          "total": 39,
+          "groups": 1,
+          "largestGroup": 39,
+          "depthViews": 39,
+          "points": 74536
+        },
+        "loopmapWindows": 3,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 252,
+        "loopClosures": 1,
+        "bridgeTracks": 2920,
+        "baCameras": 39,
+        "mogeDepthViews": 39,
+        "warnings": [],
+        "iterationHistogram": {
+          "4": 2,
+          "5": 1
+        },
+        "adaptiveStops": 3,
+        "landmarks": {
+          "sharedCoordinates": true,
+          "fitPx": {
+            "n": 54,
+            "median": 1.6181,
+            "p90": 4.7244,
+            "max": 19.2211
+          },
+          "heldOutGroupPx": {
+            "n": 54,
+            "median": 2.8202,
+            "p90": 11.3054,
+            "max": 22.853
+          },
+          "heldOutGroupProjectionFailures": 0,
+          "depthAbsolutePercent": {
+            "n": 54,
+            "median": 1.3437,
+            "p90": 3.8123,
+            "max": 7.2572
+          },
+          "depthBackprojectionDistance": {
+            "n": 54,
+            "median": 0.0234,
+            "p90": 0.0611,
+            "max": 0.0979
+          },
+          "depthCrossGroupPx": {
+            "n": 324,
+            "median": 5.2619,
+            "p90": 13.774,
+            "max": 40.0794
+          },
+          "depthCrossGroupProjectionFailures": 0,
+          "highConfidence": {
+            "fitPx": {
+              "n": 36,
+              "median": 1.1318,
+              "p90": 2.3955,
+              "max": 2.8905
+            },
+            "heldOutGroupPx": {
+              "n": 36,
+              "median": 1.875,
+              "p90": 3.4969,
+              "max": 4.2393
+            },
+            "depthAbsolutePercent": {
+              "n": 36,
+              "median": 1.1397,
+              "p90": 3.9692,
+              "max": 5.2026
+            },
+            "expectedObservations": 36
+          },
+          "missingObservationCount": 0
+        }
+      }
+    },
+    "walk": {
+      "mode": "walk",
+      "title": "工作室漫游",
+      "refine": false,
+      "cache": "cold",
+      "assetOrderSHA256": "32e7c77dc6a3ebf9c987982ff9086d9e3a6b7f2aea877d1d18f4fb32d627e423",
+      "solv3r": {
+        "actualBackend": "Solv3R",
+        "fallback": "none",
+        "solveSeconds": 3.378,
+        "buildSceneSeconds": 0.009,
+        "peakHostMiB": 2018.82,
+        "peakTorchAllocatedMiB": 1075.44,
+        "peakTorchReservedMiB": 2566.0,
+        "peakCudaProcessMiB": 3008,
+        "reprojection": {
+          "medianPx": 0.459,
+          "p90Px": 1.134,
+          "observations": 11108
+        },
+        "registration": {
+          "registered": 19,
+          "unregistered": 0,
+          "total": 19,
+          "groups": 1,
+          "largestGroup": 19,
+          "depthViews": 19,
+          "points": 33853
+        },
+        "solv3rWindows": 1,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 89,
+        "warnings": []
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap",
+        "fallback": "none",
+        "solveSeconds": 9.679,
+        "buildSceneSeconds": 0.009,
+        "peakHostMiB": 9389.09,
+        "peakTorchAllocatedMiB": 3301.56,
+        "peakTorchReservedMiB": 3732.0,
+        "peakCudaProcessMiB": 4174,
+        "reprojection": {
+          "medianPx": 0.348,
+          "p90Px": 0.948,
+          "observations": 11109
+        },
+        "registration": {
+          "registered": 19,
+          "unregistered": 0,
+          "total": 19,
+          "groups": 1,
+          "largestGroup": 19,
+          "depthViews": 19,
+          "points": 33856
+        },
+        "loopmapWindows": 1,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 89,
+        "warnings": [],
+        "iterationHistogram": {
+          "5": 1
+        },
+        "adaptiveStops": 1
+      }
+    },
+    "spin": {
+      "mode": "spin",
+      "title": "红砖山墙",
+      "refine": false,
+      "cache": "cold",
+      "assetOrderSHA256": "69aa5b24a5ddc9c531c7cb8daf0f4b8e4a2788f598876e8202a7aae22b688481",
+      "solv3r": {
+        "actualBackend": "Solv3R",
+        "fallback": "none",
+        "solveSeconds": 6.66,
+        "buildSceneSeconds": 1.513,
+        "peakHostMiB": 3506.1,
+        "peakTorchAllocatedMiB": 1075.44,
+        "peakTorchReservedMiB": 2566.0,
+        "peakCudaProcessMiB": 3008,
+        "reprojection": {
+          "medianPx": 1.492,
+          "p90Px": 3.844,
+          "observations": 5401
+        },
+        "registration": {
+          "registered": 19,
+          "unregistered": 0,
+          "total": 19,
+          "groups": 1,
+          "largestGroup": 19,
+          "depthViews": 19,
+          "points": 32360
+        },
+        "solv3rWindows": 1,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 61,
+        "warnings": []
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap",
+        "fallback": "none",
+        "solveSeconds": 12.313,
+        "buildSceneSeconds": 1.554,
+        "peakHostMiB": 10912.26,
+        "peakTorchAllocatedMiB": 3301.56,
+        "peakTorchReservedMiB": 3732.0,
+        "peakCudaProcessMiB": 4174,
+        "reprojection": {
+          "medianPx": 0.58,
+          "p90Px": 1.592,
+          "observations": 5378
+        },
+        "registration": {
+          "registered": 19,
+          "unregistered": 0,
+          "total": 19,
+          "groups": 1,
+          "largestGroup": 19,
+          "depthViews": 19,
+          "points": 32361
+        },
+        "loopmapWindows": 1,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 60,
+        "warnings": [],
+        "iterationHistogram": {
+          "4": 1
+        },
+        "adaptiveStops": 1
+      }
+    },
+    "wall": {
+      "mode": "wall",
+      "title": "南楼回廊",
+      "refine": false,
+      "cache": "cold",
+      "assetOrderSHA256": "a4ec2d48acebf24393e904a9d880dc6495002b67259f36804f8f940b5461ad01",
+      "solv3r": {
+        "actualBackend": "Solv3R",
+        "fallback": "none",
+        "solveSeconds": 7.887,
+        "buildSceneSeconds": 1.637,
+        "peakHostMiB": 3805.3,
+        "peakTorchAllocatedMiB": 1082.68,
+        "peakTorchReservedMiB": 2596.0,
+        "peakCudaProcessMiB": 3038,
+        "reprojection": {
+          "medianPx": 2.66,
+          "p90Px": 6.714,
+          "observations": 19835
+        },
+        "registration": {
+          "registered": 20,
+          "unregistered": 0,
+          "total": 20,
+          "groups": 1,
+          "largestGroup": 20,
+          "depthViews": 20,
+          "points": 38661
+        },
+        "solv3rWindows": 1,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 104,
+        "warnings": []
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap",
+        "fallback": "none",
+        "solveSeconds": 13.435,
+        "buildSceneSeconds": 1.546,
+        "peakHostMiB": 11235.0,
+        "peakTorchAllocatedMiB": 3336.51,
+        "peakTorchReservedMiB": 3626.0,
+        "peakCudaProcessMiB": 4068,
+        "reprojection": {
+          "medianPx": 0.748,
+          "p90Px": 2.046,
+          "observations": 19779
+        },
+        "registration": {
+          "registered": 20,
+          "unregistered": 0,
+          "total": 20,
+          "groups": 1,
+          "largestGroup": 20,
+          "depthViews": 20,
+          "points": 38619
+        },
+        "loopmapWindows": 1,
+        "alignedWindows": 0,
+        "rejectedAlignments": 0,
+        "matchedPairs": 103,
+        "warnings": [],
+        "iterationHistogram": {
+          "4": 1
+        },
+        "adaptiveStops": 1
+      }
+    },
+    "office": {
+      "mode": "walk",
+      "title": "Office 1000",
+      "refine": false,
+      "cache": "cold",
+      "assetOrderSHA256": "591acfa20628d55918d18e78e885f5d912fb4c95a4dd0db61d5ba6cf2b1344c0",
+      "solv3r": {
+        "actualBackend": "Solv3R",
+        "fallback": "none",
+        "solveSeconds": 63.573,
+        "buildSceneSeconds": 0.242,
+        "peakHostMiB": 2807.45,
+        "peakTorchAllocatedMiB": 872.6,
+        "peakTorchReservedMiB": 1524.0,
+        "peakCudaProcessMiB": 1970,
+        "reprojection": {
+          "medianPx": 0.834,
+          "p90Px": 2.567,
+          "observations": 219890
+        },
+        "registration": {
+          "registered": 1000,
+          "unregistered": 0,
+          "total": 1000,
+          "groups": 1,
+          "largestGroup": 1000,
+          "depthViews": 1000,
+          "points": 160047
+        },
+        "solv3rWindows": 42,
+        "alignedWindows": 41,
+        "rejectedAlignments": 0,
+        "matchedPairs": 6129,
+        "warnings": []
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap",
+        "fallback": "none",
+        "solveSeconds": 221.02,
+        "buildSceneSeconds": 0.195,
+        "peakHostMiB": 10454.01,
+        "peakTorchAllocatedMiB": 3733.34,
+        "peakTorchReservedMiB": 4136.0,
+        "peakCudaProcessMiB": 4582,
+        "reprojection": {
+          "medianPx": 0.395,
+          "p90Px": 1.249,
+          "observations": 262184
+        },
+        "registration": {
+          "registered": 1000,
+          "unregistered": 0,
+          "total": 1000,
+          "groups": 1,
+          "largestGroup": 1000,
+          "depthViews": 1000,
+          "points": 161614
+        },
+        "loopmapWindows": 42,
+        "alignedWindows": 41,
+        "rejectedAlignments": 0,
+        "matchedPairs": 6129,
+        "warnings": [],
+        "iterationHistogram": {
+          "4": 14,
+          "5": 12,
+          "6": 6,
+          "7": 6,
+          "8": 3,
+          "10": 1
+        },
+        "adaptiveStops": 42
+      }
+    },
+    "vienna": {
+      "mode": "classic",
+      "title": "Vienna 1000",
+      "refine": false,
+      "cache": "cold",
+      "assetOrderSHA256": "5fa71f98b58bd3a20105b1932e1c093db8171b165c87436c8f94a155590dfc04",
+      "solv3r": {
+        "actualBackend": "PyCOLMAP + Solv3R",
+        "fallback": "partial",
+        "solveSeconds": 126.2,
+        "buildSceneSeconds": 2.612,
+        "peakHostMiB": 5375.39,
+        "peakTorchAllocatedMiB": 1413.81,
+        "peakTorchReservedMiB": 2612.0,
+        "peakCudaProcessMiB": 3062,
+        "reprojection": {
+          "medianPx": 1.239,
+          "p90Px": 4.86,
+          "observations": 123050
+        },
+        "registration": {
+          "registered": 469,
+          "unregistered": 531,
+          "total": 1000,
+          "groups": 72,
+          "largestGroup": 150,
+          "depthViews": 425,
+          "points": 614592
+        },
+        "solv3rWindows": 83,
+        "alignedWindows": 9,
+        "rejectedAlignments": 0,
+        "matchedPairs": 2432,
+        "warnings": [
+          "部分 Solv3R 视图未通过三角测量和重投影检查，已尝试 PyCOLMAP 回退。",
+          "531 张照片未注册，可单独查看原图。",
+          "重建得到 72 个独立坐标组，组间没有经过验证的相机位置关系。"
+        ]
+      },
+      "loopmap": {
+        "actualBackend": "LoopMap + PyCOLMAP",
+        "fallback": "partial",
+        "solveSeconds": 230.235,
+        "buildSceneSeconds": 2.796,
+        "peakHostMiB": 12717.62,
+        "peakTorchAllocatedMiB": 4355.84,
+        "peakTorchReservedMiB": 4964.0,
+        "peakCudaProcessMiB": 5412,
+        "reprojection": {
+          "medianPx": 0.638,
+          "p90Px": 2.265,
+          "observations": 152640
+        },
+        "registration": {
+          "registered": 493,
+          "unregistered": 507,
+          "total": 1000,
+          "groups": 76,
+          "largestGroup": 157,
+          "depthViews": 447,
+          "points": 644961
+        },
+        "loopmapWindows": 83,
+        "alignedWindows": 9,
+        "rejectedAlignments": 0,
+        "matchedPairs": 2432,
+        "warnings": [
+          "部分 LoopMap 视图未通过三角测量和重投影检查，已尝试 PyCOLMAP 回退。",
+          "507 张照片未注册，可单独查看原图。",
+          "重建得到 76 个独立坐标组，组间没有经过验证的相机位置关系。"
+        ],
+        "iterationHistogram": {
+          "4": 15,
+          "5": 35,
+          "6": 12,
+          "7": 7,
+          "8": 4,
+          "9": 4,
+          "10": 3,
+          "13": 1,
+          "14": 1,
+          "15": 1
+        },
+        "adaptiveStops": 83
+      }
+    }
+  },
+  "trajectory": {
+    "commonPhotos": 1000,
+    "matchedPhotos": 999,
+    "toleranceSeconds": 0.02,
+    "maxOffsetSeconds": 0.009094953536987305,
+    "methods": {
+      "solv3r": {
+        "positionMeters": {
+          "rmse": 0.9606408108030146,
+          "median": 0.7488424645080232,
+          "p90": 1.5802530152537104
+        },
+        "rotationDegrees": {
+          "rmse": 24.456828130880016,
+          "median": 20.658974117152038,
+          "p90": 39.16131667422426
+        }
+      },
+      "loopmap": {
+        "positionMeters": {
+          "rmse": 0.07003660733493135,
+          "median": 0.051254423220463335,
+          "p90": 0.1092265254186912
+        },
+        "rotationDegrees": {
+          "rmse": 1.2684310584824168,
+          "median": 1.1017910593826714,
+          "p90": 1.8849711009101926
+        }
+      }
+    },
+    "referenceSHA256": "e255d5d9c5bab915132c7ac5ec4e23f9f1efe98f765b0c9b26ac74e40b02533f"
+  }
+}

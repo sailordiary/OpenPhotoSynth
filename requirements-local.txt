@@ -1,0 +1,2 @@
+# Workstation override for PHOTOSYNTH_PYTHON. CPU installs use uv.lock.
+pycolmap==4.2.1

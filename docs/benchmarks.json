@@ -1,0 +1,58 @@
+{
+  "walk": {
+    "elapsedSec": 50.39,
+    "synthiness": 100.0,
+    "report": {
+      "backend": "Solv3R",
+      "warnings": [],
+      "matchedPairs": 6114,
+      "retrieval": "RootSIFT",
+      "solv3rWindows": 42,
+      "alignedWindows": 41,
+      "rejectedAlignments": 0,
+      "groups": 1,
+      "points": 159963,
+      "reprojectionMedianPx": 0.813,
+      "reprojectionP90Px": 2.537,
+      "reprojectionObservations": 220921,
+      "solveSeconds": 41.61,
+      "peakHostMiB": 2642,
+      "peakCudaMiB": 874,
+      "registered": 1000,
+      "total": 1000,
+      "largestGroup": 1000,
+      "depthViews": 1000
+    },
+    "inputNamesSHA256": "e61a40f35b328f837e99096526cae79cd9d3b6e45f841279c655e8d44df9c57a"
+  },
+  "classic": {
+    "elapsedSec": 144.77,
+    "synthiness": 14.4,
+    "report": {
+      "backend": "PyCOLMAP + Solv3R",
+      "warnings": [
+        "部分 Solv3R 视图未通过三角测量和重投影检查，已尝试 PyCOLMAP 回退。",
+        "542 张照片未注册，可单独查看原图。",
+        "重建得到 75 个独立坐标组，组间没有经过验证的相机位置关系。"
+      ],
+      "matchedPairs": 2153,
+      "retrieval": "DINOv2 + RootSIFT",
+      "solv3rWindows": 87,
+      "alignedWindows": 7,
+      "rejectedAlignments": 0,
+      "groups": 75,
+      "points": 581872,
+      "reprojectionMedianPx": 1.676,
+      "reprojectionP90Px": 5.645,
+      "reprojectionObservations": 107383,
+      "solveSeconds": 118.94,
+      "peakHostMiB": 4759,
+      "peakCudaMiB": 1384,
+      "registered": 458,
+      "total": 1000,
+      "largestGroup": 144,
+      "depthViews": 414
+    },
+    "inputNamesSHA256": "2705bb92f44000cb8a3ae4dc8c8b029006ba85be7d7d00c267b4018ba96c2ba2"
+  }
+}

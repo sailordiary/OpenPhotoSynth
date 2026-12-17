@@ -1,0 +1,291 @@
+{
+  "park": {
+    "firstOrthoCacheBuild": {
+      "backend": "Solv3R",
+      "warnings": [],
+      "matcher": "CPU FLANN",
+      "matchedPairs": 252,
+      "bridgePairs": 47,
+      "retrieval": "RootSIFT",
+      "solv3rWindows": 3,
+      "alignedWindows": 0,
+      "rejectedAlignments": 0,
+      "loopClosures": 1,
+      "submapGraphs": [
+        {
+          "nodes": 3,
+          "edges": 3,
+          "checkPairs": 18,
+          "medianChartGapByLink": [
+            0.01805,
+            0.01662,
+            0.01185
+          ],
+          "optimizer": "aeh_mwe",
+          "initialCost": 0.260824547824388,
+          "finalCost": 0.06249705647063085
+        }
+      ],
+      "baPoints": 11625,
+      "baCameras": 39,
+      "baMedianBeforePx": 0.35,
+      "baMedianAfterPx": 0.264,
+      "baModels": 1,
+      "mogeDepthViews": 39,
+      "reprojectedBridgePairs": 47,
+      "bridgeTracks": 2301,
+      "bridgeReprojectionMedianPx": 0.297,
+      "groups": 1,
+      "points": 74025,
+      "reprojectionMedianPx": 0.264,
+      "reprojectionP90Px": 0.709,
+      "reprojectionObservations": 35352,
+      "solveSeconds": 6.18,
+      "peakHostMiB": 2101,
+      "peakCudaMiB": 67,
+      "registered": 39,
+      "total": 39,
+      "largestGroup": 39,
+      "depthViews": 39
+    },
+    "warm": {
+      "backend": "Solv3R",
+      "warnings": [],
+      "matcher": "CPU FLANN",
+      "matchedPairs": 252,
+      "bridgePairs": 47,
+      "retrieval": "RootSIFT",
+      "solv3rWindows": 3,
+      "alignedWindows": 0,
+      "rejectedAlignments": 0,
+      "loopClosures": 1,
+      "submapGraphs": [
+        {
+          "nodes": 3,
+          "edges": 3,
+          "checkPairs": 18,
+          "medianChartGapByLink": [
+            0.01805,
+            0.01662,
+            0.01185
+          ],
+          "optimizer": "aeh_mwe",
+          "initialCost": 0.260824547824388,
+          "finalCost": 0.06249705647063085
+        }
+      ],
+      "baPoints": 11625,
+      "baCameras": 39,
+      "baMedianBeforePx": 0.35,
+      "baMedianAfterPx": 0.264,
+      "baModels": 1,
+      "mogeDepthViews": 39,
+      "reprojectedBridgePairs": 47,
+      "bridgeTracks": 2301,
+      "bridgeReprojectionMedianPx": 0.297,
+      "groups": 1,
+      "points": 74025,
+      "reprojectionMedianPx": 0.264,
+      "reprojectionP90Px": 0.709,
+      "reprojectionObservations": 35352,
+      "solveSeconds": 2.98,
+      "peakHostMiB": 1762,
+      "peakCudaMiB": 67,
+      "registered": 39,
+      "total": 39,
+      "largestGroup": 39,
+      "depthViews": 39
+    }
+  },
+  "large": {
+    "previousWarm": {
+      "PyCOLMAP + Solv3R": {
+        "backend": "PyCOLMAP + Solv3R",
+        "warnings": [
+          "部分 Solv3R 视图未通过三角测量和重投影检查，已尝试 PyCOLMAP 回退。",
+          "542 张照片未注册，可单独查看原图。",
+          "重建得到 75 个独立坐标组，组间没有经过验证的相机位置关系。"
+        ],
+        "matchedPairs": 2153,
+        "bridgePairs": 0,
+        "retrieval": "DINOv2 + RootSIFT",
+        "solv3rWindows": 87,
+        "alignedWindows": 7,
+        "rejectedAlignments": 0,
+        "groups": 75,
+        "points": 601644,
+        "reprojectionMedianPx": 1.676,
+        "reprojectionP90Px": 5.645,
+        "reprojectionObservations": 107383,
+        "solveSeconds": 16.04,
+        "peakHostMiB": 3596,
+        "peakCudaMiB": 572,
+        "registered": 458,
+        "total": 1000,
+        "largestGroup": 144,
+        "depthViews": 414
+      },
+      "Solv3R": {
+        "backend": "Solv3R",
+        "warnings": [],
+        "matchedPairs": 6114,
+        "bridgePairs": 0,
+        "retrieval": "RootSIFT",
+        "solv3rWindows": 42,
+        "alignedWindows": 41,
+        "rejectedAlignments": 0,
+        "groups": 1,
+        "points": 160287,
+        "reprojectionMedianPx": 0.813,
+        "reprojectionP90Px": 2.537,
+        "reprojectionObservations": 220921,
+        "solveSeconds": 6.31,
+        "peakHostMiB": 1256,
+        "peakCudaMiB": 0,
+        "registered": 1000,
+        "total": 1000,
+        "largestGroup": 1000,
+        "depthViews": 1000
+      }
+    },
+    "firstAfterUpgrade": {
+      "Solv3R": {
+        "backend": "Solv3R",
+        "warnings": [],
+        "matcher": "CUDA 双向 RootSIFT",
+        "matchedPairs": 6129,
+        "bridgePairs": 0,
+        "retrieval": "RootSIFT",
+        "solv3rWindows": 42,
+        "alignedWindows": 41,
+        "rejectedAlignments": 0,
+        "groups": 1,
+        "points": 160047,
+        "reprojectionMedianPx": 0.834,
+        "reprojectionP90Px": 2.567,
+        "reprojectionObservations": 219890,
+        "solveSeconds": 11.57,
+        "peakHostMiB": 1852,
+        "peakCudaMiB": 151,
+        "registered": 1000,
+        "total": 1000,
+        "largestGroup": 1000,
+        "depthViews": 1000
+      },
+      "PyCOLMAP + Solv3R": {
+        "backend": "PyCOLMAP + Solv3R",
+        "warnings": [
+          "部分 Solv3R 视图未通过三角测量和重投影检查，已尝试 PyCOLMAP 回退。",
+          "530 张照片未注册，可单独查看原图。",
+          "重建得到 72 个独立坐标组，组间没有经过验证的相机位置关系。"
+        ],
+        "matcher": "CUDA 双向 RootSIFT",
+        "matchedPairs": 2432,
+        "bridgePairs": 0,
+        "retrieval": "DINOv2 + RootSIFT",
+        "solv3rWindows": 83,
+        "alignedWindows": 9,
+        "rejectedAlignments": 0,
+        "resectionRegistered": 0,
+        "resectionRetested": 44,
+        "resectionHeldOutInliers": 0,
+        "groups": 72,
+        "points": 615277,
+        "reprojectionMedianPx": 1.213,
+        "reprojectionP90Px": 4.833,
+        "reprojectionObservations": 124821,
+        "solveSeconds": 63.3,
+        "peakHostMiB": 5093,
+        "peakCudaMiB": 1409,
+        "registered": 470,
+        "total": 1000,
+        "largestGroup": 150,
+        "depthViews": 425
+      }
+    },
+    "warm": {
+      "PyCOLMAP + Solv3R": {
+        "backend": "PyCOLMAP + Solv3R",
+        "warnings": [
+          "部分 Solv3R 视图未通过三角测量和重投影检查，已尝试 PyCOLMAP 回退。",
+          "528 张照片未注册，可单独查看原图。",
+          "重建得到 73 个独立坐标组，组间没有经过验证的相机位置关系。"
+        ],
+        "matcher": "CUDA 双向 RootSIFT",
+        "matchedPairs": 2432,
+        "bridgePairs": 0,
+        "retrieval": "DINOv2 + RootSIFT",
+        "solv3rWindows": 83,
+        "alignedWindows": 9,
+        "rejectedAlignments": 0,
+        "resectionRegistered": 0,
+        "resectionRetested": 44,
+        "resectionHeldOutInliers": 0,
+        "groups": 73,
+        "points": 615366,
+        "reprojectionMedianPx": 1.21,
+        "reprojectionP90Px": 4.83,
+        "reprojectionObservations": 124999,
+        "solveSeconds": 11.0,
+        "peakHostMiB": 3022,
+        "peakCudaMiB": 0,
+        "registered": 472,
+        "total": 1000,
+        "largestGroup": 150,
+        "depthViews": 425
+      },
+      "Solv3R": {
+        "backend": "Solv3R",
+        "warnings": [],
+        "matcher": "CUDA 双向 RootSIFT",
+        "matchedPairs": 6129,
+        "bridgePairs": 0,
+        "retrieval": "RootSIFT",
+        "solv3rWindows": 42,
+        "alignedWindows": 41,
+        "rejectedAlignments": 0,
+        "groups": 1,
+        "points": 160047,
+        "reprojectionMedianPx": 0.834,
+        "reprojectionP90Px": 2.567,
+        "reprojectionObservations": 219890,
+        "solveSeconds": 5.17,
+        "peakHostMiB": 1252,
+        "peakCudaMiB": 0,
+        "registered": 1000,
+        "total": 1000,
+        "largestGroup": 1000,
+        "depthViews": 1000
+      }
+    }
+  },
+  "viewer": {
+    "beforeDev": {
+      "idleOrbitDraws": 1599,
+      "largeAlbum": {
+        "stripCards": 2500,
+        "gridCards": 2500,
+        "nodes": 10074
+      },
+      "rotateOrbitDraws": 1271
+    },
+    "afterDev": {
+      "idleOrbitDraws": 0,
+      "largeAlbum": {
+        "stripCards": 21,
+        "gridCards": 30,
+        "nodes": 207
+      },
+      "rotateOrbitDraws": 124
+    },
+    "afterProduction": {
+      "idleOrbitDraws": 0,
+      "largeAlbum": {
+        "stripCards": 21,
+        "gridCards": 30,
+        "nodes": 207
+      },
+      "rotateOrbitDraws": 112
+    }
+  }
+}

@@ -1,0 +1,308 @@
+{
+  "title": "空中花园",
+  "sourceImageSize": [
+    504,
+    336
+  ],
+  "originalGroups": {
+    "0": [
+      "DJI_0737.jpg",
+      "DJI_0738.jpg",
+      "DJI_0739.jpg",
+      "DJI_0741.jpg",
+      "DJI_0742.jpg",
+      "DJI_0743.jpg",
+      "DJI_0752.jpg",
+      "DJI_0753.jpg",
+      "DJI_0754.jpg",
+      "DJI_0755.jpg",
+      "DJI_0756.jpg",
+      "DJI_0757.jpg",
+      "DJI_0758.jpg",
+      "DJI_0759.jpg",
+      "DJI_0760.jpg",
+      "DJI_0761.jpg"
+    ],
+    "1": [
+      "DJI_0762.jpg",
+      "DJI_0763.jpg",
+      "DJI_0764.jpg",
+      "DJI_0765.jpg",
+      "DJI_0766.jpg",
+      "DJI_0767.jpg",
+      "DJI_0768.jpg",
+      "DJI_0769.jpg",
+      "DJI_0770.jpg",
+      "DJI_0771.jpg",
+      "DJI_0772.jpg",
+      "DJI_0773.jpg",
+      "DJI_0774.jpg",
+      "DJI_0775.jpg",
+      "DJI_0776.jpg",
+      "DJI_0777.jpg"
+    ],
+    "2": [
+      "DJI_0745.jpg",
+      "DJI_0746.jpg",
+      "DJI_0747.jpg",
+      "DJI_0748.jpg",
+      "DJI_0749.jpg",
+      "DJI_0750.jpg",
+      "DJI_0751.jpg"
+    ]
+  },
+  "landmarks": {
+    "pool_path_corner": {
+      "description": "Corner of the blue-pool boundary nearest the small triangular planting island.",
+      "highConfidence": false,
+      "pixels": {
+        "DJI_0739.jpg": [
+          195,
+          164
+        ],
+        "DJI_0752.jpg": [
+          252,
+          161
+        ],
+        "DJI_0761.jpg": [
+          265,
+          158
+        ],
+        "DJI_0748.jpg": [
+          271,
+          71
+        ],
+        "DJI_0750.jpg": [
+          212,
+          76
+        ],
+        "DJI_0751.jpg": [
+          268,
+          103
+        ],
+        "DJI_0762.jpg": [
+          286,
+          143
+        ],
+        "DJI_0765.jpg": [
+          272,
+          116
+        ],
+        "DJI_0773.jpg": [
+          341,
+          153
+        ]
+      }
+    },
+    "long_pool_canopy_center": {
+      "description": "Center of the long white canopy along the blue pool.",
+      "highConfidence": true,
+      "pixels": {
+        "DJI_0739.jpg": [
+          269,
+          218
+        ],
+        "DJI_0752.jpg": [
+          322,
+          183
+        ],
+        "DJI_0761.jpg": [
+          321,
+          186
+        ],
+        "DJI_0748.jpg": [
+          231,
+          56
+        ],
+        "DJI_0750.jpg": [
+          157,
+          69
+        ],
+        "DJI_0751.jpg": [
+          221,
+          95
+        ],
+        "DJI_0762.jpg": [
+          351,
+          133
+        ],
+        "DJI_0765.jpg": [
+          341,
+          107
+        ],
+        "DJI_0773.jpg": [
+          402,
+          135
+        ]
+      }
+    },
+    "square_pavilion_roof_center": {
+      "description": "Center of the white square pavilion roof next to the parking lot.",
+      "highConfidence": true,
+      "pixels": {
+        "DJI_0739.jpg": [
+          379,
+          136
+        ],
+        "DJI_0752.jpg": [
+          355,
+          124
+        ],
+        "DJI_0761.jpg": [
+          382,
+          133
+        ],
+        "DJI_0748.jpg": [
+          184,
+          94
+        ],
+        "DJI_0750.jpg": [
+          143,
+          120
+        ],
+        "DJI_0751.jpg": [
+          206,
+          129
+        ],
+        "DJI_0762.jpg": [
+          296,
+          93
+        ],
+        "DJI_0765.jpg": [
+          284,
+          79
+        ],
+        "DJI_0773.jpg": [
+          299,
+          108
+        ]
+      }
+    },
+    "circular_pavilion_white_cap": {
+      "description": "Center of the white cap in the beige circular pavilion complex.",
+      "highConfidence": true,
+      "pixels": {
+        "DJI_0739.jpg": [
+          136,
+          190
+        ],
+        "DJI_0752.jpg": [
+          228,
+          183
+        ],
+        "DJI_0761.jpg": [
+          237,
+          170
+        ],
+        "DJI_0748.jpg": [
+          284,
+          53
+        ],
+        "DJI_0750.jpg": [
+          212,
+          56
+        ],
+        "DJI_0751.jpg": [
+          267,
+          88
+        ],
+        "DJI_0762.jpg": [
+          311,
+          168
+        ],
+        "DJI_0765.jpg": [
+          301,
+          135
+        ],
+        "DJI_0773.jpg": [
+          417,
+          181
+        ]
+      }
+    },
+    "small_triangle_island_center": {
+      "description": "Center of the small triangular planting island at the path junction.",
+      "highConfidence": true,
+      "pixels": {
+        "DJI_0739.jpg": [
+          201,
+          139
+        ],
+        "DJI_0752.jpg": [
+          240,
+          142
+        ],
+        "DJI_0761.jpg": [
+          260,
+          138
+        ],
+        "DJI_0748.jpg": [
+          290,
+          80
+        ],
+        "DJI_0750.jpg": [
+          233,
+          79
+        ],
+        "DJI_0751.jpg": [
+          284,
+          108
+        ],
+        "DJI_0762.jpg": [
+          257,
+          142
+        ],
+        "DJI_0765.jpg": [
+          243,
+          116
+        ],
+        "DJI_0773.jpg": [
+          321,
+          168
+        ]
+      }
+    },
+    "far_playground_disc_center": {
+      "description": "Center of the pale circular surface in the playground across the park.",
+      "highConfidence": false,
+      "pixels": {
+        "DJI_0739.jpg": [
+          311,
+          60
+        ],
+        "DJI_0752.jpg": [
+          282,
+          59
+        ],
+        "DJI_0761.jpg": [
+          336,
+          66
+        ],
+        "DJI_0748.jpg": [
+          270,
+          254
+        ],
+        "DJI_0750.jpg": [
+          334,
+          231
+        ],
+        "DJI_0751.jpg": [
+          356,
+          225
+        ],
+        "DJI_0762.jpg": [
+          161,
+          75
+        ],
+        "DJI_0765.jpg": [
+          145,
+          71
+        ],
+        "DJI_0773.jpg": [
+          106,
+          117
+        ]
+      }
+    }
+  }
+}

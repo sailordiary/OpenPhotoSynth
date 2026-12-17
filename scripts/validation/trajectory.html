@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenPhotoSynth · 相机轨迹对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101415;color:#edf4f2;font:15px system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:auto;padding:clamp(16px,4vw,40px)}header,.keys,.controls,.values{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+header,.values{justify-content:space-between}h1{font-size:clamp(24px,3vw,34px);margin:6px 0 12px}small,p{font-size:13px;color:#a8b9b7;line-height:1.65}
+.keys span:before{content:"";display:inline-block;background:currentColor;width:16px;height:3px;vertical-align:middle;margin-right:6px}
+.solv3r{color:#ffb179}.loopmap{color:#96e4d1}.truth{color:#dee4e2}
+article{background:#191f20;border:1px solid #303b3b;border-radius:14px;overflow:hidden}
+section{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0 14px}
+.values{padding:18px 20px 0;gap:6px}strong{font-size:21px}.values span{font-size:14px}
+canvas{width:100%;aspect-ratio:1.26;display:block}#error{aspect-ratio:7;min-height:116px;cursor:crosshair;touch-action:none}
+.controls{margin-top:18px;gap:12px}input{flex:1;min-width:100px;accent-color:#96e4d1}button,select{color:inherit;font:inherit;cursor:pointer;border-radius:8px;border:1px solid #455253;background:#232c2d;padding:7px 14px}output{min-width:136px;text-align:right}
+@media(max-width:700px){section{grid-template-columns:1fr}canvas{aspect-ratio:1.5}.keys{gap:12px}.values{padding:10px 12px 0}#error{min-height:135px}output{font-size:12px;min-width:104px}}
+</style>
+<main>
+<header><div><small>OpenPhotoSynth　/　TUM RGB-D</small><h1>相机轨迹对比</h1></div>
+<div class="keys"><span class="truth">真实轨迹</span><span class="solv3r">Solv3R</span><span class="loopmap">LoopMap</span>
+<select id="plane" aria-label="投影平面"><option value="01">俯视 XY</option><option value="02">侧视 XZ</option><option value="12">侧视 YZ</option></select></div></header>
+<section></section>
+<article><div class="values"><b>三维位置误差 · 米</b><small>沿时间轴拖动查看对应机位</small></div>
+<canvas id="error"></canvas></article>
+<div class="controls"><button id="play">播放</button><input id="seek" type="range" min="0" aria-label="照片序号"><output id="stamp"></output></div>
+<p id="note"></p>
+<p>真值来自 TUM RGB-D Benchmark 的 freiburg3_long_office_household 序列，作者为 Jürgen Sturm、Nikolas Engelhard、Felix Endres、Wolfram Burgard 与 Daniel Cremers。图中真值按图像时间戳筛选并以米为单位投影。<a href="https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download#freiburg3_long_office_household" style="color:inherit">来源</a> · <a href="https://creativecommons.org/licenses/by/4.0/" style="color:inherit">CC BY 4.0</a></p>
+</main>
+<script>
+const {series:s,metrics:m}=/*DATA*/
+const $=q=>document.querySelector(q), methods=['solv3r','loopmap'],colors=['#ffb179','#96e4d1']
+const end=s.time.length-1, duration=s.time[end], seek=$('#seek')
+seek.max=end;seek.value=end
+$('#note').textContent='共 '+m.commonPhotos+' 张共同注册照片，'+m.matchedPhotos+' 张与真值时间差在 '+m.toleranceSeconds*1000+' 毫秒内。每个求解器用整段轨迹拟合一次 Sim(3)，两图坐标与比例相同。圆点表示当前机位，角度为相机朝向误差。'
+const errors=methods.map((key,i)=>{
+ const a=document.createElement('article'), rms=m.methods[key].positionMeters.rmse
+ a.innerHTML='<div class="values"><strong class="'+key+'">'+['Solv3R','LoopMap'][i]+'</strong><span>位置 RMSE　'+rms.toFixed(3)+' m</span></div><div class="values"><small></small></div><canvas></canvas>'
+ $('section').append(a)
+ return s[key].path.map((p,j)=>Math.hypot(...p.map((v,k)=>v-s.truth[j][k])))
+})
+function surface(el){
+ const ratio=window.devicePixelRatio||1,w=el.clientWidth,h=el.clientHeight
+ el.width=Math.round(w*ratio);el.height=Math.round(h*ratio)
+ const c=el.getContext('2d');c.scale(ratio,ratio);c.font='12px system-ui';c.lineJoin='round'
+ return {c,w,h}
+}
+function line(c,pts,color,width=1){
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath();pts.forEach(p=>c.lineTo(...p));c.stroke()
+}
+function dot(c,p,color){
+ c.fillStyle=color;c.beginPath();c.arc(...p,5,0,Math.PI*2);c.fill();c.strokeStyle='#101415';c.lineWidth=1.5;c.stroke()
+}
+function draw(){
+ const j=+seek.value,axes=Array.from($('#plane').value,Number)
+ $('#stamp').textContent=(j+1)+' / '+(end+1)+'　'+s.time[j].toFixed(1)+' s'
+ const all=[s.truth,...methods.map(k=>s[k].path)].flat()
+ const ranges=axes.map(a=>{const v=all.map(p=>p[a]);return [Math.min(...v),Math.max(...v)]})
+ const mid=ranges.map(([a,b])=>(a+b)/2)
+ methods.forEach((key,i)=>{
+  const a=$('section').children[i]
+  a.querySelector('small').textContent='当前偏差　'+errors[i][j].toFixed(3)+' m　·　'+s[key].angle[j].toFixed(2)+'°'
+  const {c,w,h}=surface(a.querySelector('canvas'))
+  const unit=Math.min(...ranges.map(([lo,hi],d)=>([w,h][d]-56)/Math.max(.1,hi-lo)))
+  const project=p=>[w/2+(p[axes[0]]-mid[0])*unit,h/2-(p[axes[1]]-mid[1])*unit]
+  for(const [k,len] of [[0,w],[1,h]]){
+   const offset=len/2+(k===0?-1:1)*mid[k]*unit
+   for(let t=offset%unit;t<len;t+=unit)line(c,k?[[0,t],[w,t]]:[[t,0],[t,h]],'#273031')
+  }
+  const truth=s.truth.map(project), path=s[key].path.map(project)
+  line(c,truth,'#ccd4d3',2);line(c,path,colors[i]+'55',2);line(c,path.slice(0,j+1),colors[i],2.5)
+  line(c,[truth[j],path[j]],'#ffffff',1.5);dot(c,truth[j],'#ffffff');dot(c,path[j],colors[i])
+  line(c,[[15,h-16],[15+unit,h-16]],'#a9b6b6',2);c.fillStyle='#a9b6b6';c.fillText('1 m',21+unit,h-12)
+ })
+ const {c,w,h}=surface($('#error')), top=Math.max(.1,Math.ceil(Math.max(...errors.flat())*10)/10)
+ const x=t=>42+(w-62)*t/duration, y=v=>h-24-(h-42)*v/top
+ c.fillStyle='#b7c6c4'
+ for(const n of [0,.5,1]){line(c,[[42,y(n*top)],[w-20,y(n*top)]],'#344142');c.fillText((n*top).toFixed(2),5,y(n*top)+4)}
+ for(let i=0;i<5;i++)c.fillText((i*duration/4).toFixed(0)+' s',x(i*duration/4)-9,h-6)
+ line(c,[[x(s.time[j]),10],[x(s.time[j]),h-23]],'#c7d0d0')
+ errors.forEach((row,i)=>{const pts=row.map((e,k)=>[x(s.time[k]),y(e)]);line(c,pts,colors[i],1.7);dot(c,pts[j],colors[i])})
+}
+let frame=0
+function stop(){cancelAnimationFrame(frame);frame=0;$('#play').textContent='播放'}
+$('#play').onclick=()=>{
+ if(frame)return stop()
+ if(+seek.value===end)seek.value=0
+ const t=performance.now()-s.time[+seek.value]*1000;$('#play').textContent='暂停'
+ function tick(now){
+  let i=+seek.value;while(i<end && s.time[i+1]<=(now-t)/1000)i++
+  if(i!==+seek.value){seek.value=i;draw()}
+  if(i===end)return stop()
+  frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+}
+function scrub(e){
+ stop()
+ const box=$('#error').getBoundingClientRect(),time=duration*(e.clientX-box.x-42)/(box.width-62)
+ seek.value=s.time.reduce((i,t,j)=>Math.abs(t-time)<Math.abs(s.time[i]-time)?j:i,0);draw()
+}
+$('#error').onpointerdown=e=>{e.target.setPointerCapture(e.pointerId);scrub(e)}
+$('#error').onpointermove=e=>{if(e.target.hasPointerCapture(e.pointerId))scrub(e)}
+seek.oninput=()=>{stop();draw()};$('#plane').onchange=draw;window.addEventListener('resize',draw);draw()
+</script>
+</html>
