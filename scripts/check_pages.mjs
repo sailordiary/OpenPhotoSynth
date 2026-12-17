@@ -331,13 +331,41 @@ try {
   await page.getByRole("button", { name: "关闭", exact: true }).click();
   await page.getByRole("button", { name: "试用示例" }).click();
   await verifyPhoto(page);
+  await page.getByRole("button", { name: "点云", exact: true }).click();
+  await expect(stages(page)).toHaveAttribute("data-view", "cloud");
+  // A mounted canvas may still have a blank backing store on a GPU failure.
+  await expect
+    .poll(
+      () =>
+        page
+          .locator(".ps-orbit-canvas")
+          .first()
+          .evaluate((canvas) => {
+            const context = canvas.getContext("2d");
+            if (!context) return 0;
+            const { data } = context.getImageData(
+              0,
+              0,
+              canvas.width,
+              canvas.height,
+            );
+            let colored = 0;
+            for (let i = 0; i < data.length; i += 4)
+              if (data[i] > 50 && data[i] - data[i + 2] > 18) colored++;
+            return colored;
+          }),
+      { timeout: 15000 },
+    )
+    .toBeGreaterThan(100);
+  await page.getByRole("button", { name: "照片", exact: true }).click();
+  await expect(stages(page)).toHaveAttribute("data-view", "photo");
   await stages(page).dblclick({ position: { x: 130, y: 180 } });
   await expect(stages(page)).not.toHaveAttribute("data-zoom", "1.000");
   await expect(
     stages(page).locator(".ps-zoom-surface canvas:not([hidden])"),
   ).toBeVisible();
   console.log(
-    "Mobile: automatic Chinese, responsive layout, WebGL-disabled Canvas zoom",
+    "Mobile: automatic Chinese, responsive layout, WebGL-disabled Canvas point cloud and zoom",
   );
 
   assert.deepEqual(

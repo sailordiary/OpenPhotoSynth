@@ -211,7 +211,10 @@ class CanvasTiles implements DrawBackend {
   private readonly context: CanvasRenderingContext2D;
 
   constructor(readonly canvas: HTMLCanvasElement) {
-    const context = canvas.getContext("2d", { alpha: false });
+    const context = canvas.getContext("2d", {
+      alpha: false,
+      willReadFrequently: true,
+    });
     if (!context) throw new Error("Canvas 2D unavailable");
     this.context = context;
   }

@@ -204,7 +204,7 @@ export function TopView({
   const arrays = useClouds(baseUrl, clouds);
   useEffect(() => {
     const surface = canvas.current;
-    const context = surface?.getContext("2d");
+    const context = surface?.getContext("2d", { willReadFrequently: true });
     if (!surface || !context) return;
     const draw = () => {
       const width = surface.clientWidth;
@@ -280,7 +280,9 @@ export function TopView({
       const raster = document.createElement("canvas");
       raster.width = bitmap.width;
       raster.height = bitmap.height;
-      raster.getContext("2d")!.putImageData(bitmap, 0, 0);
+      raster
+        .getContext("2d", { willReadFrequently: true })!
+        .putImageData(bitmap, 0, 0);
       context.drawImage(raster, 0, 0, width, height);
       targets.current = [];
       const range = Math.max(
@@ -487,7 +489,12 @@ function CanvasOrbit({
   selector.current = onSelect;
   useEffect(() => {
     const surface = canvas.current;
-    const context = surface?.getContext("2d", { alpha: false });
+    // Prefer a software backing store here. On some Vulkan drivers a lost
+    // WebGL surface also leaves accelerated 2D compositing blank.
+    const context = surface?.getContext("2d", {
+      alpha: false,
+      willReadFrequently: true,
+    });
     if (!surface || !context) return;
     const { perspective, controls, radius } = orbitCamera(surface, props);
     const frustums = cameras.map((camera) => ({

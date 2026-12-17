@@ -163,7 +163,7 @@ function gpuPainter(canvas: HTMLCanvasElement): Painter {
 }
 
 function canvasPainter(canvas: HTMLCanvasElement): Painter | null {
-  const context = canvas.getContext("2d");
+  const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) return null;
   const camera = new THREE.PerspectiveCamera();
   const viewProjection = new THREE.Matrix4();

@@ -150,7 +150,10 @@ type Painter = {
 };
 
 function canvasPainter(canvas: HTMLCanvasElement): Painter | null {
-  const context = canvas.getContext("2d", { alpha: false });
+  const context = canvas.getContext("2d", {
+    alpha: false,
+    willReadFrequently: true,
+  });
   if (!context) return null;
   let palette: Palette = [];
   let lines: Lines = [new Float32Array(), new Float32Array()];
