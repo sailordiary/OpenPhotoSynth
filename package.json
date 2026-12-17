@@ -7,12 +7,18 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
-    "test": "vitest run --root . --dir packages/viewer",
+    "test": "vitest run --root . --dir packages",
     "e2e": "playwright test",
-    "format:check": "prettier --check \"{apps/web,packages,tests/browser}/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" vite.config.ts playwright.config.ts"
+    "format:check": "prettier --check \"{apps/web,apps/pages,packages,tests/browser}/**/*.{ts,tsx,css}\" \"scripts/*.mjs\" vite.config.ts vite.pages.config.ts playwright.config.ts",
+    "build:wasm": "bash scripts/build_wasm.sh",
+    "build:pages": "npm run build && node scripts/prepare_pages.mjs && vite build --config vite.pages.config.ts",
+    "dev:pages": "node scripts/prepare_pages.mjs && vite --config vite.pages.config.ts",
+    "test:pages": "node scripts/check_pages.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dialog": "^1.1.15",
+    "exifr": "^7.1.3",
+    "fflate": "^0.8.4",
     "lucide-react": "^0.562.0",
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
@@ -25,10 +31,12 @@
     "@types/react-dom": "^19.2.3",
     "@types/three": "^0.182.0",
     "@vitejs/plugin-react": "^5.1.2",
+    "@webgpu/types": "^0.1.74",
     "prettier": "^3.10.3",
     "typescript": "~5.9.3",
     "vite": "^7.3.0",
-    "vitest": "^4.0.16"
+    "vitest": "^4.0.16",
+    "wabt": "^1.0.39"
   },
   "license": "Apache-2.0"
 }

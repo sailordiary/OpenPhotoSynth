@@ -5,6 +5,7 @@ The React and TypeScript application imports scene types from `@scene`, defined 
 ```ts
 Viewer({
   scene: SceneManifest,
+  locale?: "zh" | "en",
   baseUrl: string,
   onExit?: () => void,
   onChange?: (edits: { start: string; highlights: string[] }) => void,

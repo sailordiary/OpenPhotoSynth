@@ -1,7 +1,11 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "esModuleInterop": true,
@@ -13,16 +17,29 @@
     "skipLibCheck": true,
     "noEmit": true,
     "paths": {
-      "@scene": ["./packages/scene-format/index.ts"],
-      "@viewer": ["./packages/viewer/index.tsx"]
+      "@scene": [
+        "./packages/scene-format/index.ts"
+      ],
+      "@viewer": [
+        "./packages/viewer/index.tsx"
+      ],
+      "@browser-sfm": [
+        "./packages/browser-sfm/index.ts"
+      ]
     },
-    "types": ["vite/client", "node"]
+    "types": [
+      "vite/client",
+      "node",
+      "@webgpu/types"
+    ]
   },
   "include": [
     "apps/web/src",
     "packages",
     "vite.config.ts",
     "playwright.config.ts",
-    "tests/browser"
+    "tests/browser",
+    "apps/pages/src",
+    "vite.pages.config.ts"
   ]
 }

@@ -1,17 +1,30 @@
 # OpenPhotoSynth
 
-[English](README.md) · [快速启动](#快速启动) · [API 和场景格式](docs/contracts.md) · [许可证](LICENSE)
+[在线试玩](https://sailordiary.github.io/OpenPhotoSynth/) · [English](README.md) · [快速启动](#快速启动) · [API 和场景格式](docs/contracts.md) · [许可证](LICENSE)
 
-把有重叠的照片或视频变成可交互的三维相册。你可以在原始机位之间漫游，查看相机和场景的空间关系，或将作品导出为独立网页。创作端和查看器使用简体中文。
+把有重叠的照片或视频变成可交互的三维相册。你可以在原始机位之间漫游，查看相机和场景的空间关系，或将作品导出为独立网页。浏览器版可自动切换中英文，本地创作端使用简体中文。
 
 ![自由探索模式下的主照片、半透明相邻照片与底部胶片](docs/screenshots/hero.webp)
+
+## [在线试玩](https://sailordiary.github.io/OpenPhotoSynth/)
+
+点击「试用示例」浏览五种已求解的场景，或「导入照片」重建自己的作品。建议先使用 8–20 张拍摄清晰且互相重叠的照片，选择表面有细节的静止主体。自由探索模式需要移动机位，定点全景则在原地旋转。照片保留在设备上，离开页面前请「导出 ZIP」，下次可用「打开 ZIP」继续浏览。
+
+| | 浏览器版 | 本地完整版 |
+| --- | --- | --- |
+| 素材 | 3–40 张静态照片 | 照片、文件夹和视频 |
+| 重建 | OpenCV WASM 稀疏几何，可选 WebGPU 匹配 | CPU PyCOLMAP，可选 CUDA 模型与深度细化 |
+| 查看 | 五种模式，WebGL2 和 Canvas 2D 缩放 | 共享查看器与场景格式 |
+| 保存 | 内存项目与独立播放 ZIP | 持久化作品库、任务和独立播放 ZIP |
+
+[构建方法、实测与限制](docs/browser.md) · [WebGPU 匹配测试](docs/webgpu.md) · [示例署名](THIRD_PARTY.md#browser-studio-and-example-media)
 
 ## 快速启动
 
 需要 Linux x86-64、glibc 2.28 或更高版本、[uv](https://docs.astral.sh/uv/getting-started/installation/)、Git 和带 npm 的 Node.js 24。首次启动会在项目的 `.venv` 中安装锁定的 Python 3.14 环境，安装前端依赖并构建应用。纯 CPU 重建无需 CUDA、PyTorch 或模型权重。
 
 ```bash
-git clone git@github.com:sailordiary/OpenPhotoSynth.git
+git clone https://github.com/sailordiary/OpenPhotoSynth.git
 cd OpenPhotoSynth
 ./start.sh
 ```

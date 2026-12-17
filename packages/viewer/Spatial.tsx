@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import { disposeRenderer } from "./webgl";
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -197,6 +198,7 @@ export function TopView({
   subject,
   onSelect,
 }: SpatialProps) {
+  const t = useViewerCopy();
   const canvas = useRef<HTMLCanvasElement>(null);
   const targets = useRef<{ x: number; y: number; id: string }[]>([]);
   const arrays = useClouds(baseUrl, clouds);
@@ -325,7 +327,7 @@ export function TopView({
     <canvas
       className="ps-spatial-canvas"
       ref={canvas}
-      aria-label="相机俯视图"
+      aria-label={t.topView}
       onClick={(event) => {
         const rect = event.currentTarget.getBoundingClientRect();
         const x = event.clientX - rect.left;
@@ -478,6 +480,7 @@ function CanvasOrbit({
   props: SpatialProps;
   arrays: Float32Array[];
 }) {
+  const t = useViewerCopy();
   const { cameras, active, scale, subject, subjectView, onSelect } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const selector = useRef(onSelect);
@@ -584,12 +587,13 @@ function CanvasOrbit({
     <canvas
       className="ps-spatial-canvas ps-orbit-canvas"
       ref={canvas}
-      aria-label={subjectView ? "绕主体观察" : "可自由旋转的三维点云"}
+      aria-label={subjectView ? t.subjectView : t.pointCloudView}
     />
   );
 }
 
 export function PointCloud(props: SpatialProps) {
+  const t = useViewerCopy();
   const {
     baseUrl,
     clouds,
@@ -773,7 +777,7 @@ export function PointCloud(props: SpatialProps) {
     <canvas
       className="ps-spatial-canvas ps-orbit-canvas"
       ref={canvas}
-      aria-label={subjectView ? "绕主体观察" : "可自由旋转的三维点云"}
+      aria-label={subjectView ? t.subjectView : t.pointCloudView}
     />
   );
 }

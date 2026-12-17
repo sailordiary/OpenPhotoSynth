@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import {
   useImperativeHandle,
   useLayoutEffect,
@@ -59,6 +60,7 @@ export function PhotoGrid({
   controller,
   readout,
 }: Props) {
+  const t = useViewerCopy();
   const selectRef = useRef(select);
   selectRef.current = select;
   const surface = useRef<HTMLDivElement>(null);
@@ -399,8 +401,8 @@ export function PhotoGrid({
             )}
             {labels && (start || highlight) && (
               <span className="ps-thumb-marks">
-                {start && <Flag aria-label="起点" />}
-                {highlight && <Star aria-label="亮点" />}
+                {start && <Flag aria-label={t.start} />}
+                {highlight && <Star aria-label={t.highlight} />}
               </span>
             )}
             {labels && <span className="ps-thumb-name">{photo.name}</span>}
@@ -429,7 +431,7 @@ export function PhotoGrid({
       ref={surface}
       tabIndex={0}
       role="group"
-      aria-label="照片网格，拖动平移，滚轮或双指缩放，点选照片进入"
+      aria-label={t.gridHelp}
       data-grid-zoom={scale.toFixed(4)}
       onPointerDown={down}
       onPointerMove={move}

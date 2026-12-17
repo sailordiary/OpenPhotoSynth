@@ -31,3 +31,11 @@ Historical evaluation also used the park photos from the Solv3R examples, OpenCV
 ## Trademarks
 
 OpenPhotoSynth is an independent implementation informed by the published Photo Tourism and Microsoft Research work. Microsoft and Photosynth are trademarks of their respective owners. This project has no affiliation with or endorsement from Microsoft. [Photo Tourism](https://phototour.cs.washington.edu/) · [Microsoft Research](https://www.microsoft.com/en-us/research/blog/new-spin-photosynth/)
+
+## Browser studio and example media
+
+The Classic and Walk examples in `apps/pages/demos/` use selected RGB frames from the [TUM RGB-D Benchmark, freiburg3_long_office_household](https://cvg.cit.tum.de/data/datasets/rgbd-dataset/download#freiburg3_long_office_household) by Jürgen Sturm, Nikolas Engelhard, Felix Endres, Wolfram Burgard and Daniel Cremers (IROS 2012). Their [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) terms apply to the imagery and derived examples. The frames were sampled for sharpness, converted to JPEG and WebP without EXIF, and processed with the CPU browser solver to estimate the cameras and colored point clouds. The benchmark's supplied poses and depth images were not used.
+
+The other three examples use original procedural landscape illustrations rendered as a cylindrical exhibition (Panorama), a textured cube on a plinth (Spin) and a flat gallery (Wall). These images and their browser reconstructions are provided under Apache-2.0.
+
+The Pages build includes [OpenCV 4.12.0](https://github.com/opencv/opencv/tree/4.12.0) under Apache-2.0 with additional module notices, zlib, [Emscripten 4.0.10](https://github.com/emscripten-core/emscripten/tree/4.0.10), exifr and fflate. See the deployed `sfm/*-LICENSE.txt`, `sfm/opencv-notices.txt` and `assets/THIRD_PARTY_LICENSES.md`. The browser solver uses no learned model weights.

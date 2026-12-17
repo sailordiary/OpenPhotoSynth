@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import type { CSSProperties } from "react";
 import {
   ArrowDown,
@@ -20,12 +21,12 @@ import type { usePhotoGestures } from "./usePhotoGestures";
 import type { useSceneGeometry } from "./useSceneGeometry";
 
 const arrows = [
-  { name: "left", label: "向左", Icon: ArrowLeft },
-  { name: "right", label: "向右", Icon: ArrowRight },
-  { name: "up", label: "向上", Icon: ArrowUp },
-  { name: "down", label: "向下", Icon: ArrowDown },
-  { name: "forward", label: "向前", Icon: ArrowUpFromLine },
-  { name: "back", label: "向后", Icon: ArrowDownToLine },
+  { name: "left", Icon: ArrowLeft },
+  { name: "right", Icon: ArrowRight },
+  { name: "up", Icon: ArrowUp },
+  { name: "down", Icon: ArrowDown },
+  { name: "forward", Icon: ArrowUpFromLine },
+  { name: "back", Icon: ArrowDownToLine },
 ] as const;
 interface PhotoStageProps {
   active: Photo;
@@ -91,6 +92,7 @@ export function PhotoStage({
   canStep,
   travel,
 }: PhotoStageProps) {
+  const t = useViewerCopy();
   const {
     group,
     groupClouds,
@@ -206,7 +208,7 @@ export function PhotoStage({
         !marks &&
         !grab &&
         !flight &&
-        arrows.map(({ name, label, Icon }) => {
+        arrows.map(({ name, Icon }) => {
           if (
             guided &&
             (name === "forward" ||
@@ -222,8 +224,8 @@ export function PhotoStage({
               key={name}
               type="button"
               className={`ps-arrow ps-arrow--${name}`}
-              title={label}
-              aria-label={label}
+              title={t.directions[name]}
+              aria-label={t.directions[name]}
               onMouseEnter={() =>
                 typeof target === "string" && !flight && setHovered(target)
               }
@@ -245,7 +247,7 @@ export function PhotoStage({
               )}
             />
             <span>
-              <small>飞到相邻照片</small>
+              <small>{t.flyToNeighbor}</small>
               <strong>{hoverPhoto.name}</strong>
             </span>
           </>

@@ -1,4 +1,5 @@
 import type { SceneManifest } from "@scene";
+import type { ViewerLocale } from "./locale";
 
 export interface Edits {
   start: string;
@@ -7,6 +8,7 @@ export interface Edits {
 export interface ViewerProps {
   scene: SceneManifest;
   baseUrl: string;
+  locale?: ViewerLocale;
   onExit?: () => void;
   onChange?: (edits: Edits) => void;
 }

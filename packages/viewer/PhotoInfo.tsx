@@ -1,20 +1,8 @@
+import { useViewerCopy } from "./locale";
 import { memo } from "react";
 import { ArrowUpRight, Camera, Info, X } from "lucide-react";
 import type { Photo } from "@scene";
 import { assetUrl } from "./geometry";
-
-const programs = [
-  "未定义",
-  "手动",
-  "程序自动",
-  "光圈优先",
-  "快门优先",
-  "创意",
-  "运动",
-  "人像",
-  "风景",
-];
-const metering = ["未知", "平均", "中央重点", "点测光", "多点", "多区", "局部"];
 
 function shutter(seconds: number) {
   const denominator = Math.round(1 / seconds);
@@ -56,6 +44,8 @@ export const PhotoInfo = memo(function PhotoInfo({
   fallback: boolean;
   close: () => void;
 }) {
+  const t = useViewerCopy();
+  const info = t.photoInfo;
   const e = photo.exif ?? {};
   const camera = e.model?.toLowerCase().startsWith(e.make?.toLowerCase() ?? "")
     ? e.model
@@ -63,17 +53,17 @@ export const PhotoInfo = memo(function PhotoInfo({
   const original = !fallback && photo.original && !photo.losslessCopy;
   const mp = (photo.width * photo.height) / 1e6;
   return (
-    <aside className="ps-info" aria-label="照片详细信息">
+    <aside className="ps-info" aria-label={info.details}>
       <header>
         <h2>
           <Info />
-          照片信息
+          {t.info}
         </h2>
         <button
           type="button"
           className="ps-tool"
-          aria-label="关闭照片信息"
-          title="关闭照片信息"
+          aria-label={info.close}
+          title={info.close}
           onClick={close}
         >
           <X />
@@ -87,11 +77,11 @@ export const PhotoInfo = memo(function PhotoInfo({
         <Fields
           rows={[
             [
-              "分辨率",
+              info.resolution,
               `${photo.width} × ${photo.height} · ${Number(mp.toFixed(mp < 1 ? 2 : 1))} MP`,
             ],
             [
-              "图像",
+              info.image,
               fallback
                 ? "JPEG"
                 : [photo.format ?? "JPEG", photo.bytes && size(photo.bytes)]
@@ -99,14 +89,14 @@ export const PhotoInfo = memo(function PhotoInfo({
                     .join(" · "),
             ],
             [
-              "来源",
+              info.source,
               fallback
-                ? "原图无法加载，显示副本"
+                ? info.fallback
                 : original
-                  ? "上传原图"
+                  ? info.original
                   : photo.losslessCopy
-                    ? "无损转换"
-                    : "原分辨率副本",
+                    ? info.lossless
+                    : info.copy,
             ],
           ]}
         />
@@ -115,64 +105,73 @@ export const PhotoInfo = memo(function PhotoInfo({
           target="_blank"
           rel="noopener noreferrer"
         >
-          {original ? "打开原图" : "打开全尺寸图片"}
+          {original ? info.openOriginal : info.openFull}
           <ArrowUpRight />
         </a>
         <section>
-          <h4>EXIF 拍摄参数</h4>
+          <h4>{info.exif}</h4>
           {camera && (
             <strong>
               <Camera />
               {camera}
             </strong>
           )}
-          {Object.keys(e).length === 0 && <p>这张照片没有可用的 EXIF 信息。</p>}
+          {Object.keys(e).length === 0 && <p>{info.noExif}</p>}
           <Fields
             rows={[
-              ["镜头", e.lens],
-              ["焦距", e.focalLength ? `${e.focalLength} mm` : undefined],
-              ["等效焦距", e.focal35 ? `${e.focal35} mm` : undefined],
-              ["光圈", e.aperture ? `ƒ/${e.aperture}` : undefined],
-              ["快门", e.exposure ? shutter(e.exposure) : undefined],
-              ["感光度", e.iso ? `ISO ${e.iso}` : undefined],
+              [info.lens, e.lens],
               [
-                "曝光补偿",
+                info.focalLength,
+                e.focalLength ? `${e.focalLength} mm` : undefined,
+              ],
+              [
+                info.equivalentFocalLength,
+                e.focal35 ? `${e.focal35} mm` : undefined,
+              ],
+              [info.aperture, e.aperture ? `ƒ/${e.aperture}` : undefined],
+              [info.exposure, e.exposure ? shutter(e.exposure) : undefined],
+              [info.iso, e.iso ? `ISO ${e.iso}` : undefined],
+              [
+                info.exposureBias,
                 e.exposureBias != null
                   ? `${e.exposureBias > 0 ? "+" : ""}${Number(e.exposureBias.toFixed(2))} EV`
                   : undefined,
               ],
-              ["曝光程序", e.program != null ? programs[e.program] : undefined],
               [
-                "测光模式",
-                e.metering != null ? metering[e.metering] : undefined,
+                info.program,
+                e.program != null ? info.programs[e.program] : undefined,
               ],
               [
-                "白平衡",
+                info.metering,
+                e.metering != null ? info.meteringModes[e.metering] : undefined,
+              ],
+              [
+                info.whiteBalance,
                 e.whiteBalance != null
-                  ? ["自动", "手动"][e.whiteBalance]
+                  ? info.whiteBalanceModes[e.whiteBalance]
                   : undefined,
               ],
               [
-                "闪光灯",
+                info.flash,
                 e.flash != null
                   ? e.flash & 1
-                    ? "已闪光"
-                    : "未闪光"
+                    ? info.flashFired
+                    : info.flashOff
                   : undefined,
               ],
             ]}
           />
         </section>
         <section>
-          <h4>三维重建</h4>
+          <h4>{info.reconstruction}</h4>
           <Fields
             rows={[
               [
-                "相机组",
-                photo.group >= 0 ? `第 ${photo.group + 1} 组` : "未定位",
+                t.cameraGroup,
+                photo.group >= 0 ? t.groupNumber(photo.group) : t.unregistered,
               ],
-              ["相邻照片", `${photo.neighbors.length} 张`],
-              ["深度图", photo.depthSize?.join(" × ")],
+              [info.neighbors, t.photoCount(photo.neighbors.length)],
+              [info.depth, photo.depthSize?.join(" × ")],
             ]}
           />
         </section>

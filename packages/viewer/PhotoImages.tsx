@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Flag, Star } from "lucide-react";
 import type { Photo } from "@scene";
@@ -67,6 +68,7 @@ export function Thumbnails({
   select: (id: string) => void;
   layout: "strip" | "highlights";
 }) {
+  const t = useViewerCopy();
   const current = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const measure = useRef<((selected?: number) => void) | null>(null);
@@ -174,7 +176,7 @@ export function Thumbnails({
         className={`ps-thumbs ps-thumbs--${layout}`}
         ref={list}
         onScroll={() => measure.current?.()}
-        aria-label={layout === "highlights" ? "亮点照片" : "照片缩略图"}
+        aria-label={layout === "highlights" ? t.highlightPhotos : t.thumbnails}
       >
         {windowed && spacer(range.before)}
         {(windowed ? photos.slice(range.first, range.end) : photos).map(
@@ -199,9 +201,9 @@ export function Thumbnails({
                 draggable={false}
               />
               <span className="ps-thumb-marks">
-                {edits.start === photo.id && <Flag aria-label="起点" />}
+                {edits.start === photo.id && <Flag aria-label={t.start} />}
                 {edits.highlights.includes(photo.id) && (
-                  <Star aria-label="亮点" />
+                  <Star aria-label={t.highlight} />
                 )}
               </span>
               {layout !== "strip" && (

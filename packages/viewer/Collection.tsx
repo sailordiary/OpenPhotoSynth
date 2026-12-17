@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import { useLayoutEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { assetUrl, photoPoint, setViewCamera, viewPose } from "./geometry";
@@ -198,6 +199,7 @@ export function Collection({
   onHover,
   onSelect,
 }: Props) {
+  const t = useViewerCopy();
   const root = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 1, height: 1 });
   useLayoutEffect(() => {
@@ -227,7 +229,7 @@ export function Collection({
     plates.set(grab.target.photo.id, grab.target);
   }
   return (
-    <div className="ps-collection" ref={root} aria-label="相邻照片的空间投影">
+    <div className="ps-collection" ref={root} aria-label={t.adjacentProjection}>
       {[...plates.values()].map((c, i) => {
         const p = c.photo;
         const geometry = project(
@@ -252,8 +254,8 @@ export function Collection({
             className={"ps-ghost" + (isTarget ? " ps-snap-target" : "")}
             data-camera={p.id}
             tabIndex={moving ? -1 : 0}
-            aria-label={"飞到 " + p.name}
-            title={"单击飞到 " + p.name}
+            aria-label={t.flyTo(p.name)}
+            title={t.clickToFlyTo(p.name)}
             style={{
               ...geometry,
               opacity,

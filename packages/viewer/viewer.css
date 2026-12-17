@@ -434,6 +434,14 @@
   cursor: pointer;
   font-size: 11px;
 }
+.ps-viewer:lang(en) .ps-group,
+.ps-viewer:lang(en) .ps-group select {
+  min-width: 0;
+}
+.ps-viewer:lang(en) .ps-group select {
+  width: 150px;
+  text-overflow: ellipsis;
+}
 .ps-group option {
   background: #181b16;
   color: var(--ps-text);
@@ -743,6 +751,32 @@
   }
   .ps-view-options .ps-tool {
     padding-inline: 7px;
+  }
+}
+
+@media (max-width: 1200px) {
+  .ps-viewer:lang(en) .ps-view-options .ps-tool span {
+    display: none;
+  }
+}
+
+@media (min-width: 631px) and (max-width: 950px) {
+  .ps-viewer:lang(en) .ps-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 15px;
+  }
+  .ps-viewer:lang(en) .ps-play-controls {
+    justify-self: end;
+  }
+  .ps-viewer:lang(en) .ps-secondary-controls {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: end;
+    padding-top: 2px;
+    border-top: 1px solid var(--ps-line);
+  }
+  .ps-viewer:lang(en) .ps-secondary-controls:empty {
+    display: none;
   }
 }
 

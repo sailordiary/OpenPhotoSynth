@@ -4,6 +4,7 @@ import { Crosshair, Image, Star, X } from "lucide-react";
 import { PhotoInfo } from "./PhotoInfo";
 import { PhotoGrid, type GridController, type GridState } from "./PhotoGrid";
 import { assetUrl } from "./geometry";
+import { ViewerCopyContext, useViewerCopy, viewerCopy } from "./locale";
 import type { Direction } from "./navigation";
 import { PointCloud, TopView } from "./Spatial";
 import { ViewBridge } from "./ViewBridge";
@@ -17,6 +18,8 @@ import { useSceneGeometry } from "./useSceneGeometry";
 import { usePhotoGestures } from "./usePhotoGestures";
 import "./viewer.css";
 
+export type { ViewerLocale } from "./locale";
+
 const gpuStorage = "photosynth.viewer.gpu";
 
 function readGpuPreference() {
@@ -27,7 +30,14 @@ function readGpuPreference() {
   }
 }
 
-function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
+function ScenePlayer({
+  scene,
+  baseUrl,
+  locale,
+  onExit,
+  onChange,
+}: ViewerProps) {
+  const t = useViewerCopy();
   const [edits, setEdits] = useState<Edits>({
     start: scene.start,
     highlights: scene.highlights,
@@ -512,7 +522,8 @@ function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
       ref={shell}
       onKeyDown={onKeys}
       tabIndex={0}
-      aria-label="照片合成查看器"
+      aria-label={t.viewer}
+      lang={locale === "en" ? "en" : "zh-CN"}
     >
       <ViewerToolbar
         active={active}
@@ -543,7 +554,7 @@ function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
         <div
           ref={stage}
           className={`ps-stage ps-stage--${view}${guided ? " ps-stage--guided" : ""}${scrubbing ? " is-scrubbing" : ""}${zoom > 1.001 ? " is-zoomed" : ""}`}
-          aria-label="照片舞台"
+          aria-label={t.stage}
           tabIndex={0}
           data-photo={active?.id}
           data-view={view}
@@ -668,7 +679,7 @@ function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
           {!active && (
             <div className="ps-empty">
               <Image />
-              <p>没有可查看的照片</p>
+              <p>{t.noPhotos}</p>
             </div>
           )}
           {view !== "photo" &&
@@ -677,17 +688,17 @@ function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
             group.cameras.length === 0 && (
               <div className="ps-empty">
                 <Crosshair />
-                <p>这组照片没有相机位姿</p>
+                <p>{t.noCameraPoses}</p>
               </div>
             )}
           {marks && (
-            <aside className="ps-marks" aria-label="亮点">
+            <aside className="ps-marks" aria-label={t.highlights}>
               <div className="ps-marks-heading">
                 <h2>
                   <Star />
-                  亮点
+                  {t.highlights}
                 </h2>
-                <Tool label="关闭亮点" onClick={() => setMarks(false)}>
+                <Tool label={t.closeHighlights} onClick={() => setMarks(false)}>
                   <X />
                 </Tool>
               </div>
@@ -703,7 +714,7 @@ function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
                   layout="highlights"
                 />
               ) : (
-                <p>还没有亮点照片</p>
+                <p>{t.noHighlights}</p>
               )}
             </aside>
           )}
@@ -765,6 +776,8 @@ function ScenePlayer({ scene, baseUrl, onExit, onChange }: ViewerProps) {
 
 export function Viewer(props: ViewerProps) {
   return (
-    <ScenePlayer key={`${props.baseUrl}/${props.scene.mode}`} {...props} />
+    <ViewerCopyContext.Provider value={viewerCopy[props.locale ?? "zh"]}>
+      <ScenePlayer key={`${props.baseUrl}/${props.scene.mode}`} {...props} />
+    </ViewerCopyContext.Provider>
   );
 }

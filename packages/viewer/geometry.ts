@@ -473,12 +473,7 @@ export function estimateSubject(cameras: CalibratedPhoto[], scale: number) {
   return solution.distanceTo(fallback) < radius * 8 ? solution : fallback;
 }
 
-export function assetUrl(baseUrl: string, asset: string) {
-  return new URL(
-    asset,
-    new URL(baseUrl, globalThis.location?.href ?? "http://localhost/"),
-  ).href;
-}
+export { assetUrl } from "./assets";
 
 export async function fetchFloats(url: string, signal?: AbortSignal) {
   const response = await fetch(url, { signal });

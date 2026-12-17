@@ -71,3 +71,54 @@ jobs:
           path: .cache/web-sfm/out/
           if-no-files-found: error
           retention-days: 2
+
+  pages:
+    needs: [wasm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: solver-*
+          merge-multiple: true
+          path: .cache/web-sfm/out
+      - name: Build the standalone player and browser studio
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/build_browser_matcher_wasm.mjs
+          git diff --exit-code -- packages/browser-sfm/matcher-popcount.ts
+          npm run build:pages
+      - name: Test reconstruction and ZIP playback under a project subpath
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:pages
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist-pages
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [cpu, pages]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the verified site
+        id: publish
+        uses: actions/deploy-pages@v4

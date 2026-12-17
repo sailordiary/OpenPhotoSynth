@@ -1,17 +1,30 @@
 # OpenPhotoSynth
 
-[简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [API and scene format](docs/contracts.md) · [License](LICENSE)
+[Live Demo](https://sailordiary.github.io/OpenPhotoSynth/) · [简体中文](README.zh-CN.md) · [Quick start](#quick-start) · [API and scene format](docs/contracts.md) · [License](LICENSE)
 
-Turn overlapping photos or a video into a 3D album on your own computer. Move between the original viewpoints, inspect reconstructed camera positions, and share a standalone web player. The studio and viewer currently use **Simplified Chinese**.
+Turn overlapping photos or a video into a 3D album on your own computer. Move between the original viewpoints, inspect reconstructed camera positions, and share a standalone web player. The browser studio supports English and Simplified Chinese. The local studio uses Simplified Chinese.
 
 ![Classic view with a selected photograph, translucent neighboring views and a filmstrip](docs/screenshots/hero.webp)
+
+## [Live Demo](https://sailordiary.github.io/OpenPhotoSynth/)
+
+Choose **Try the example** to browse one of five solved scenes, or **Import photos** to reconstruct your own. Start with 8–20 sharp images of a textured, stationary subject. Move between shots for Classic. For Panorama, rotate in place. Photos stay on your device. Use **Export ZIP** before leaving and **Open ZIP** to return.
+
+| | Browser studio | Local studio |
+| --- | --- | --- |
+| Input | 3–40 still images | Photos, folders and video |
+| Reconstruction | OpenCV WASM, sparse points, optional WebGPU matching | CPU PyCOLMAP or optional CUDA models and depth refinement |
+| Viewing | Five modes, WebGL2 and Canvas 2D zoom | Same viewer and scene format |
+| Storage | In-memory project and portable ZIP | Persistent library, jobs and portable ZIP |
+
+[Browser build, benchmarks and limitations](docs/browser.md) · [WebGPU measurements](docs/webgpu.md) · [Example credits](THIRD_PARTY.md#browser-studio-and-example-media)
 
 ## Quick start
 
 Use Linux x86-64 with glibc 2.28 or later, [uv](https://docs.astral.sh/uv/getting-started/installation/), Git, and Node.js 24 with npm. The first launch installs the locked Python 3.14 environment in `.venv`, installs web dependencies and builds the app. CPU reconstruction runs without CUDA, PyTorch or model downloads.
 
 ```bash
-git clone git@github.com:sailordiary/OpenPhotoSynth.git
+git clone https://github.com/sailordiary/OpenPhotoSynth.git
 cd OpenPhotoSynth
 ./start.sh
 ```

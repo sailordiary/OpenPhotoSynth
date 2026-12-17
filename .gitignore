@@ -93,3 +93,8 @@ credentials.json
 exports/
 datasets/
 !/docs/screenshots/*.webp
+
+dist-pages/
+!/apps/pages/demos/*/*.webp
+!/apps/pages/demos/*/*.jpg
+!/apps/pages/demos/*/geometry/*.bin

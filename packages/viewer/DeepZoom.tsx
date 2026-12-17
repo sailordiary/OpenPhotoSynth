@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import { useEffect, useRef } from "react";
 import type { RefObject } from "react";
 import type { Photo } from "@scene";
@@ -569,6 +570,7 @@ export function DeepZoom({
   onStatus,
   controller,
 }: Props) {
+  const t = useViewerCopy();
   const box = useRef<HTMLDivElement>(null);
   const cpu = useRef<HTMLCanvasElement>(null);
   const gpu = useRef<HTMLCanvasElement>(null);
@@ -603,7 +605,7 @@ export function DeepZoom({
   }, [baseUrl, controller, photo, preferGpu]);
 
   return (
-    <div className="ps-zoom-surface" ref={box} aria-label="局部缩放图像">
+    <div className="ps-zoom-surface" ref={box} aria-label={t.detailZoom}>
       <canvas ref={gpu} hidden />
       <canvas ref={cpu} hidden />
     </div>

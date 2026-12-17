@@ -1,3 +1,4 @@
+import { useViewerCopy } from "./locale";
 import type { CSSProperties, KeyboardEvent, ReactNode, RefObject } from "react";
 import {
   ArrowLeft,
@@ -30,26 +31,12 @@ import type { GridController, GridState } from "./PhotoGrid";
 import { Thumbnails } from "./PhotoImages";
 import type { Edits, View } from "./types";
 
-const modes: Record<SceneManifest["mode"], string> = {
-  classic: "自由探索",
-  panorama: "定点全景",
-  spin: "环绕物体",
-  walk: "沿路漫游",
-  wall: "平行扫拍",
-};
-const gestures: Record<SceneManifest["mode"], string> = {
-  classic: "选择白色边框，探索相邻视角",
-  panorama: "向左或向右拖动，转动视野",
-  spin: "向左或向右拖动，环绕主体",
-  walk: "向上或向下拖动，沿路线前进或后退",
-  wall: "向左或向右拖动，沿墙面移动",
-};
 const viewOptions = [
-  { kind: "photo", label: "照片", Icon: Camera },
-  { kind: "grid", label: "照片网格", Icon: Grid2X2 },
-  { kind: "top", label: "俯视图", Icon: MapIcon },
-  { kind: "cloud", label: "点云", Icon: Box },
-  { kind: "orbit", label: "绕主体", Icon: Focus },
+  { kind: "photo", Icon: Camera },
+  { kind: "grid", Icon: Grid2X2 },
+  { kind: "top", Icon: MapIcon },
+  { kind: "cloud", Icon: Box },
+  { kind: "orbit", Icon: Focus },
 ] as const;
 export function Tool({
   label,
@@ -116,19 +103,20 @@ export function ViewerToolbar({
   toggleGpu,
   toggleFullscreen,
 }: ToolbarProps) {
+  const t = useViewerCopy();
   const marked = !!active && edits.highlights.includes(active.id);
   return (
     <header className="ps-topbar">
       <div className="ps-heading">
         {onExit && (
-          <Tool label="返回" onClick={onExit} className="ps-exit">
+          <Tool label={t.back} onClick={onExit} className="ps-exit">
             <ArrowLeft />
           </Tool>
         )}
         <div className="ps-heading-text">
           <span className="ps-mode">
             <CircleDot />
-            {modes[mode]}
+            {t.modes[mode]}
           </span>
           <h1>{title}</h1>
         </div>
@@ -137,14 +125,14 @@ export function ViewerToolbar({
         {active && updateEdits && (
           <>
             <Tool
-              label={edits.start === active.id ? "当前照片是起点" : "设为起点"}
+              label={edits.start === active.id ? t.currentStart : t.setStart}
               pressed={edits.start === active.id}
               onClick={() => updateEdits({ ...edits, start: active.id })}
             >
               <Flag />
             </Tool>
             <Tool
-              label={marked ? "取消亮点" : "标记亮点"}
+              label={marked ? t.removeHighlight : t.markHighlight}
               pressed={marked}
               onClick={() =>
                 updateEdits({
@@ -161,19 +149,22 @@ export function ViewerToolbar({
           </>
         )}
         {view === "photo" && active && (
-          <Tool label="照片信息" pressed={info} onClick={toggleInfo}>
+          <Tool label={t.info} pressed={info} onClick={toggleInfo}>
             <Info />
           </Tool>
         )}
-        <Tool label="亮点" pressed={marks} onClick={toggleMarks}>
+        <Tool label={t.highlights} pressed={marks} onClick={toggleMarks}>
           <Star />
           <span>{edits.highlights.length}</span>
         </Tool>
-        <Tool label="GPU 加速" pressed={preferGpu} onClick={toggleGpu}>
+        <Tool label={t.gpu} pressed={preferGpu} onClick={toggleGpu}>
           <Zap />
           <span className="ps-gpu-label">GPU</span>
         </Tool>
-        <Tool label={full ? "退出全屏" : "全屏"} onClick={toggleFullscreen}>
+        <Tool
+          label={full ? t.exitFullscreen : t.fullscreen}
+          onClick={toggleFullscreen}
+        >
           {full ? <Minimize /> : <Maximize />}
         </Tool>
       </div>
@@ -254,20 +245,19 @@ export function ViewerFooter({
   magnify,
   resetZoom,
 }: FooterProps) {
-  const groupName = (id: number) =>
-    id < 0 ? "未定位照片" : `相机组 ${id + 1}`;
+  const t = useViewerCopy();
   return (
     <footer className="ps-footer">
       {guided && view === "photo" && limit > 0 && (
         <div className="ps-route">
           <div className="ps-route-label">
             {closed ? <RotateCw /> : <CircleDot />}
-            <span>{closed ? "闭合路线" : "浏览路线"}</span>
+            <span>{closed ? t.closedRoute : t.route}</span>
           </div>
           <input
             type="range"
             className="ps-route-range"
-            aria-label="浏览路线"
+            aria-label={t.route}
             min={0}
             max={limit}
             step={0.001}
@@ -281,8 +271,8 @@ export function ViewerFooter({
             onPointerUp={snap}
             onKeyDown={routeKeys}
           />
-          <span className="ps-route-end" title={gestures[mode]}>
-            {gestures[mode]}
+          <span className="ps-route-end" title={t.gestures[mode]}>
+            {t.gestures[mode]}
           </span>
         </div>
       )}
@@ -297,25 +287,29 @@ export function ViewerFooter({
         />
       )}
       <div className="ps-controls">
-        <div className="ps-view-options" role="group" aria-label="视图">
-          {viewOptions.map(({ kind, label, Icon }) => (
+        <div className="ps-view-options" role="group" aria-label={t.view}>
+          {viewOptions.map(({ kind, Icon }) => (
             <Tool
               key={kind}
-              label={label}
+              label={t.views[kind]}
               pressed={view === kind}
               onClick={() => setDisplay(kind)}
             >
               <Icon />
-              <span>{label}</span>
+              <span>{t.views[kind]}</span>
             </Tool>
           ))}
         </div>
-        <div className="ps-play-controls" role="group" aria-label="导览">
-          <Tool label="上一张" disabled={!canStep(-1)} onClick={() => step(-1)}>
+        <div className="ps-play-controls" role="group" aria-label={t.tour}>
+          <Tool
+            label={t.previous}
+            disabled={!canStep(-1)}
+            onClick={() => step(-1)}
+          >
             <ChevronLeft />
           </Tool>
           <Tool
-            label={playing ? "暂停导览" : "播放导览"}
+            label={playing ? t.pauseTour : t.playTour}
             pressed={playing}
             disabled={!canPlay}
             onClick={toggleTour}
@@ -323,30 +317,31 @@ export function ViewerFooter({
           >
             {playing ? <Pause /> : <Play />}
           </Tool>
-          <Tool label="下一张" disabled={!canStep(1)} onClick={() => step(1)}>
+          <Tool label={t.next} disabled={!canStep(1)} onClick={() => step(1)}>
             <ChevronRight />
           </Tool>
           <span
             className="ps-counter"
-            aria-label={`第 ${photoNumber} 张，共 ${photoCount} 张`}
+            aria-label={t.photoPosition(photoNumber, photoCount)}
           >
             {photoNumber} / {photoCount}
           </span>
         </div>
         <div className="ps-secondary-controls">
           {groups.length > 1 && active && (
-            <label className="ps-group" title="切换相机组">
+            <label className="ps-group" title={t.changeGroup}>
               <Layers3 />
               <select
                 value={active.group}
-                aria-label="相机组"
+                aria-label={t.cameraGroup}
                 onChange={(event) =>
                   selectGroup(Number(event.currentTarget.value))
                 }
               >
                 {groups.map(([id, item]) => (
                   <option key={id} value={id}>
-                    {groupName(id)} · {item.photos.length} 张
+                    {id < 0 ? t.unregisteredPhotos : t.group(id)} ·{" "}
+                    {t.photoCount(item.photos.length)}
                   </option>
                 ))}
               </select>
@@ -356,14 +351,14 @@ export function ViewerFooter({
           {view === "grid" && (
             <>
               <Tool
-                label="定位当前照片"
+                label={t.locatePhoto}
                 onClick={() => gridController.current?.locate()}
               >
                 <Crosshair />
               </Tool>
               <span className="ps-divider" />
               <Tool
-                label="缩小网格"
+                label={t.zoomOutGrid}
                 onClick={() => gridController.current?.zoom(1 / 1.5)}
               >
                 <Minus />
@@ -372,14 +367,14 @@ export function ViewerFooter({
                 ref={gridReadout}
                 className="ps-zoom-level"
                 type="button"
-                title="显示全部照片 (0)"
-                aria-label="显示全部照片"
+                title={`${t.fitGrid} (0)`}
+                aria-label={t.fitGrid}
                 onClick={() => gridController.current?.fit()}
               >
                 {Math.round((gridState.current?.pose.scale ?? 1) * 100)}%
               </button>
               <Tool
-                label="放大网格"
+                label={t.zoomInGrid}
                 onClick={() => gridController.current?.zoom(1.5)}
               >
                 <Plus />
@@ -389,7 +384,7 @@ export function ViewerFooter({
           {view === "photo" && (
             <>
               <Tool
-                label={strip ? "隐藏缩略图" : "显示缩略图"}
+                label={strip ? t.hideThumbnails : t.showThumbnails}
                 pressed={strip}
                 onClick={toggleStrip}
               >
@@ -397,7 +392,7 @@ export function ViewerFooter({
               </Tool>
               <span className="ps-divider" />
               <Tool
-                label="缩小"
+                label={t.zoomOut}
                 disabled={!zooming}
                 onClick={() => magnify(1 / 1.5)}
               >
@@ -406,14 +401,14 @@ export function ViewerFooter({
               <button
                 className="ps-zoom-level"
                 type="button"
-                title="重置缩放"
-                aria-label="重置缩放"
+                title={t.resetZoom}
+                aria-label={t.resetZoom}
                 onClick={resetZoom}
               >
                 {Math.round(zoom * 100)}%
               </button>
               <Tool
-                label="放大"
+                label={t.zoomIn}
                 disabled={!active}
                 onClick={() => magnify(1.5)}
               >
