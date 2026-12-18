@@ -12,7 +12,23 @@ from scipy.spatial.transform import Rotation
 from reconstruction.geometry.structure import errors, observations
 
 
-def solve(cameras, points, features, progress):
+def _sample(points, groups, limit=18000):
+    """Protect scarce inter-map constraints within the existing CUDA point budget."""
+    if len(points) <= limit:
+        return points
+    local, shared = [], []
+    for point in points:
+        cross = groups is not None and len({groups[i] for i in point[1]}) > 1
+        (shared if cross else local).append(point)
+
+    def take(rows, count):
+        return [rows[i] for i in np.linspace(0, len(rows) - 1, count, dtype=int)]
+
+    keep = max(limit - len(local), min(len(shared), limit // 3))
+    return take(local, limit - keep) + take(shared, keep)
+
+
+def solve(cameras, points, features, progress, *, groups=None):
     import torch
 
     if not torch.cuda.is_available():
@@ -45,9 +61,7 @@ def solve(cameras, points, features, progress):
             selected.append((xyz, observed))
     if not selected:
         return cameras, points, None
-    if len(selected) > 18000:
-        step = (len(selected) + 17999) // 18000
-        selected = selected[::step]
+    selected = _sample(selected, groups)
 
     keys, ci, pi, px = observations(active, selected, features)
     present = set(ci.tolist())

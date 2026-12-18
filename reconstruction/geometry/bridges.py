@@ -9,19 +9,73 @@ from itertools import combinations
 import cv2 as cv
 import numpy as np
 
+from . import sim3
 from .features import Edge, file_key
 from .guided import bearings
 from .structure import triangulate
 
 
+def retrieval_ranks(owner, visual, *, eligible=None, original=None):
+    """Group directed neighbor ranks by unordered submap pair."""
+    ranks = defaultdict(dict)
+    for i, group in owner.items():
+        for rank, value in enumerate(visual[i]):
+            j = int(value)
+            if j not in owner or group == owner[j]:
+                continue
+            if original is not None and original[i] == original[j]:
+                continue
+            key = tuple(sorted((group, owner[j])))
+            if eligible is None or key in eligible:
+                ranks[key][i, j] = rank
+    return ranks
+
+
+def _retrieved(groups, visual):
+    """Rank all retrieval hits before truncation. A popular view gets one vote per round."""
+    owner = {i: k for k, group in enumerate(groups) if len(group) >= 2 for i in group}
+    batches = []
+    for key, ranks in retrieval_ranks(owner, visual).items():
+
+        def cost(pair):
+            a, b = sorted((ranks.get(pair, 30), ranks.get(pair[::-1], 30)))
+            return a + 0.45 * b
+
+        pairs = {tuple(sorted(pair)) for pair in ranks}
+        ordered = sorted(pairs, key=lambda p: (cost(p), p))
+        chosen = []
+        while ordered and len(chosen) < 12:
+            used = set()
+            rest = []
+            for pair in ordered:
+                if not used.intersection(pair):
+                    chosen.append(pair)
+                    used.update(pair)
+                    if len(chosen) == 12:
+                        break
+                else:
+                    rest.append(pair)
+            ordered = rest
+        if (
+            len({i for pair in chosen for i in pair if owner[i] == key[0]}) < 2
+            or len({i for pair in chosen for i in pair if owner[i] == key[1]}) < 2
+        ):
+            continue
+        priority = sum(1 / (3 + cost(p)) for p in chosen[:4])
+        batches.append((-priority, key, chosen))
+    return [(key, pairs) for _, key, pairs in sorted(batches)[:48]]
+
+
 def _pairs(groups, features, visual, mode):
-    groups = [group for group in groups if len(group) >= 2]
-    membership = {i: model for model, group in enumerate(groups) for i in group}
-    if len(groups) < 2:
+    if mode == "classic" and visual is not None:
+        return _retrieved(groups, visual)
+    membership = {i: model for model, group in enumerate(groups) if len(group) >= 2 for i in group}
+    active = [group for group in groups if len(group) >= 2]
+    if len(active) < 2:
         return []
     candidates = defaultdict(set)
     if len(membership) <= 180:
-        for left, right in combinations(groups, 2):
+        for left, right in combinations(active, 2):
             if len(candidates) >= 40:
                 break
             a = np.stack([features[i].global_desc for i in left])
@@ -102,20 +156,20 @@ def verify(first, second, left, right):
     return valid, h, hom, float(valid.sum() * np.sqrt(min(coverage) / 36))
 
 
-def connect(paths, features, groups, mode, cache, visual, progress):
-    from PIL import Image
-    from scipy.spatial import cKDTree
-
+def connect(paths, features, groups, mode, cache, visual, progress, *, report=None):
     from reconstruction.adapters.loftr import Matcher, checkpoint
 
     directory = checkpoint()
     pairs = _pairs(groups, features, visual, mode)
+    if report is not None:
+        report["bridgeCandidateGroups"] = len(pairs)
     if not pairs or not (directory / "model.safetensors").is_file():
         return []
     # A failed exhaustive rotation/crop search can cost hundreds of model
     # calls. Only memoize completed negative searches, never a spatial verdict.
+    staged = mode == "classic" and visual is not None
     signature = hashlib.sha256(
-        f"loftr-search-v1:{cv.__version__}:{file_key(directory / 'model.safetensors')}".encode()
+        f"loftr-search-v4:{staged}:{cv.__version__}:{file_key(directory / 'model.safetensors')}".encode()
     )
     for key, batch in pairs:
         smaller = min((groups[key[0]], groups[key[1]]), key=len)
@@ -133,6 +187,7 @@ def connect(paths, features, groups, mode, cache, visual, progress):
     matches = []
     for key, batch in pairs:
         supporting = []
+        orientation = 0
         left = set(groups[key[0]])
 
         def supported(rows):
@@ -148,8 +203,19 @@ def connect(paths, features, groups, mode, cache, visual, progress):
             if not supported(supporting + batch[pair_index:]):
                 checked += len(batch) - pair_index
                 break
+            # Probe different viewpoints before expanding a group. Use the
+            # first match to predict the roll of later pairs in either order.
+            if staged and pair_index >= 4 and not supporting:
+                checked += len(batch) - pair_index
+                break
             best = None
-            for rotation in (0, 90, 270, 180, 45, 315, 135, 225):
+            rotations = (0, 90, 270, 180, 45, 315, 135, 225)
+            if staged:
+                predicted = orientation if i in left else -orientation % 360
+                rotations = (
+                    rotations[:4] if pair_index == 0 else tuple(dict.fromkeys((predicted, 0)))
+                )
+            for rotation in rotations:
                 xy, uv = matcher.match((paths[i], paths[j]), rotation, None)
                 visible = (uv >= 0).all(axis=1) & (
                     uv < [features[j].width, features[j].height]
@@ -160,9 +226,11 @@ def connect(paths, features, groups, mode, cache, visual, progress):
                     valid, planar, hom, score = result
                     if best is None or best[-1] < score:
                         best = (i, j, xy[valid], uv[valid], planar[valid], hom, score)
+                        if staged and not supporting:
+                            orientation = rotation if i in left else -rotation % 360
                     if valid.sum() >= 160 and valid.mean() >= 0.48:
                         break
-            if best is None and pair_index < 10:
+            if best is None and pair_index < 10 and not staged:
                 reverse = i in smaller
                 for crop in ((0.13, 0, 0.87, 0.61), (0.12, 0.20, 0.88, 0.92)):
                     for rotation in (0, 90, 270, 180):
@@ -185,6 +253,13 @@ def connect(paths, features, groups, mode, cache, visual, progress):
             matches.extend(supporting)
     if not matches:
         empty.touch()
+    return append_matches(matches, features, paths)
+
+
+def append_matches(matches, features, paths):
+    from PIL import Image
+    from scipy.spatial import cKDTree
+
     edges = []
     for i, j, xy, uv, planar, hom, score in matches:
         a, b = features[i], features[j]
@@ -384,16 +459,6 @@ def validate_spatial(cameras, edges, original, features, points):
     return ready
 
 
-def _sim3(src, dst):
-    x0, y0 = src.mean(axis=0), dst.mean(axis=0)
-    x, y = src - x0, dst - y0
-    u, s, vt = np.linalg.svd(y.T @ x)
-    sign = np.sign(np.linalg.det(u @ vt))
-    r = (u * [1, 1, sign]) @ vt
-    scale = float(s @ [1, 1, sign] / max(1e-12, (x * x).sum()))
-    return scale, r, y0 - scale * r @ x0
-
-
 def _transfer(first, second, edges, features):
     src, source_points, _ = first
     dst, target_points, _ = second
@@ -410,7 +475,7 @@ def _transfer(first, second, edges, features):
         good = np.isfinite(x).all(axis=1) & np.isfinite(y).all(axis=1)
         if good.sum() >= 12:
             records.append((a, b, u[good], v[good], x[good], y[good], xs[good] & ys[good]))
-    if len(records) < 2:
+    if not records or (len(records) == 1 and len(records[0][4]) < 35):
         return None
     x = np.concatenate([row[4] for row in records])
     y = np.concatenate([row[5] for row in records])
@@ -436,10 +501,10 @@ def _transfer(first, second, edges, features):
     )
     rng = np.random.default_rng(0)
     pool = np.flatnonzero(stable) if stable.sum() >= 10 else np.arange(len(x))
-    hypotheses = [_sim3(x[pool], y[pool])]
+    hypotheses = [sim3.estimate(x[pool], y[pool])]
     for _ in range(180):
         take = rng.choice(pool, size=4, replace=False)
-        hypotheses.append(_sim3(x[take], y[take]))
+        hypotheses.append(sim3.estimate(x[take], y[take]))
     best = None
     for scale, rot, t in hypotheses:
         if not 0.002 < scale < 500:
@@ -455,7 +520,7 @@ def _transfer(first, second, edges, features):
     from scipy.optimize import least_squares
     from scipy.spatial.transform import Rotation
 
-    seed = _sim3(x[best[1]], y[best[1]])
+    seed = sim3.estimate(x[best[1]], y[best[1]])
     if not 0.002 < seed[0] < 500:
         return None
     x_pose = np.concatenate(
@@ -556,17 +621,8 @@ def fuse(models, edges, original, features):
             candidate = _transfer(right, left, cross, features)
             if candidate is None:
                 continue
-            scale, rotation, shift = candidate
-            cameras = dict(left[0])
-            for i, old in right[0].items():
-                pose = old["c2w"].copy()
-                pose[:3, :3] = rotation @ pose[:3, :3]
-                pose[:3, 3] = scale * rotation @ pose[:3, 3] + shift
-                camera = dict(old, c2w=pose)
-                if camera.get("depth") is not None:
-                    camera["depth"] = (scale * camera["depth"]).astype(np.float32)
-                cameras[i] = camera
-            local = left[1] + [(scale * rotation @ xyz + shift, track) for xyz, track in right[1]]
+            identity = (1.0, np.eye(3), np.zeros(3))
+            cameras, local, _ = sim3.materialize({destination: identity, source: candidate}, models)
             checked = validate(cameras, cross, original, features)
             verified = validate_spatial(cameras, checked, original, features, local)
             if not verified:

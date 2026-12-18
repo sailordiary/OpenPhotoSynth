@@ -20,6 +20,38 @@ def checkpoint():
     ).expanduser()
 
 
+def _pair_indices(indices, scores):
+    """Align reciprocal coarse maps before the network gathers fine features."""
+    import torch
+
+    # Transformers 5.14 returns source[target] and target[source]. Feeding
+    # these to the fine matcher row by row compares unrelated image patches.
+    reverse, forward = indices.unbind(dim=1)
+    source = torch.arange(forward.shape[1], device=forward.device).expand_as(forward)
+    target = forward.clamp_min(0)
+    mutual = (forward >= 0) & (reverse.gather(1, target) == source)
+    confidence = torch.minimum(scores[:, 1], scores[:, 0].gather(1, target))
+    aligned = torch.stack((source, forward), dim=1).masked_fill(~mutual[:, None], -1)
+    weights = confidence.masked_fill(~mutual, 0)[:, None].expand_as(scores)
+    # Other versions may already return aligned pairs.
+    paired = (scores[:, 0] == scores[:, 1]).all(dim=1)[:, None, None]
+    return torch.where(paired, indices, aligned), torch.where(paired, scores, weights)
+
+
+def _fine_pairs(confidence, coarse, window, scale):
+    """Decode the winning in-window indices on the pixel axis, not the view axis."""
+    from math import isqrt
+
+    import torch
+
+    # Each window stores a flattened square of candidate pixel positions.
+    side = isqrt(window)
+    winner = confidence.flatten(-2).argmax(-1)
+    indices = torch.stack((winner // window, winner % window), dim=1)
+    xy = torch.stack((indices % side, indices // side), dim=-1)
+    return indices.unsqueeze(-1), coarse + (xy - (side - 1) * 0.5) * scale
+
+
 class Matcher:
     def __init__(self, directory, cache):
         self.cache = cache
@@ -30,15 +62,19 @@ class Matcher:
     def _load(self):
         directory = self.weights.parent
         import torch
-        from transformers import AutoImageProcessor, AutoModelForKeypointMatching
+        from transformers import AutoImageProcessor, EfficientLoFTRForKeypointMatching
+
+        class AlignedLoFTR(EfficientLoFTRForKeypointMatching):
+            def _get_matches_from_scores(self, scores):
+                return _pair_indices(*super()._get_matches_from_scores(scores))
+
+            _get_first_stage_fine_matching = staticmethod(_fine_pairs)
 
         if not torch.cuda.is_available():
             raise RuntimeError("EfficientLoFTR 宽基线匹配需要 CUDA")
         self.processor = AutoImageProcessor.from_pretrained(directory, local_files_only=True)
         self.model = (
-            AutoModelForKeypointMatching.from_pretrained(directory, local_files_only=True)
-            .eval()
-            .to("cuda")
+            AlignedLoFTR.from_pretrained(directory, local_files_only=True).eval().to("cuda")
         )
 
     def _image(self, path):
@@ -54,7 +90,7 @@ class Matcher:
             self.images.popitem(last=False)
         return image, size
 
-    def match(self, paths, rotation=0, crop=None):
+    def match(self, paths, rotation=0, crop=None, *, size=(480, 352)):
         import torch
 
         from reconstruction.geometry.features import atomic_npz, file_key
@@ -64,7 +100,9 @@ class Matcher:
                 str((rotation, crop)) + "".join(file_key(path) for path in (self.weights, *paths))
             ).encode()
         ).hexdigest()
-        dest = self.cache / f"loftr-v2-{sig}.npz"
+        width, height = size
+        tag = "" if size == (480, 352) else f"{width}x{height}-"
+        dest = self.cache / f"loftr-v4-{tag}{sig}.npz"
         if dest.exists():
             try:
                 with np.load(dest) as saved:
@@ -108,17 +146,15 @@ class Matcher:
                 )
                 if rotation in {90, 270}:
                     sizes[1] = original_width, original_height
-        inputs = self.processor(images, return_tensors="pt", size={"height": 352, "width": 480}).to(
-            "cuda"
-        )
+        inputs = self.processor(
+            images, return_tensors="pt", size={"height": height, "width": width}
+        ).to("cuda")
         with torch.inference_mode():
-            result = self.processor.post_process_keypoint_matching(
-                self.model(**inputs),
-                [sizes],
-                threshold=0.23,
-            )[0]
-        first = result["keypoints0"].cpu().numpy().astype(np.float32)
-        second = result["keypoints1"].cpu().numpy().astype(np.float32)
+            output = self.model(**inputs)
+            valid = ((output.matching_scores[0] > 0.23) & (output.matches[0] >= 0)).all(dim=0)
+            # Preserve subpixel offsets in original image coordinates.
+            coords = output.keypoints[0, :, valid].float().cpu().numpy()
+        first, second = coords * np.asarray(sizes, dtype=np.float32)[:, None, ::-1]
         x, y = second.T
         if arbitrary:
             angle = np.deg2rad(rotation)

@@ -138,3 +138,14 @@ def test_checkpoint_override_and_missing_weights(tmp_path, monkeypatch):
     assert loopmap._checkpoint() == missing
     with pytest.raises(RuntimeError, match="未找到 LoopMap 权重"):
         loopmap.Predictor(tmp_path)
+
+
+def test_oversized_window_requests_split_before_downsampling(tmp_path, backend):
+    paths, features = _inputs(tmp_path, [(120, 80)] * 96)
+    backend.oom_above = 64
+    predictor = loopmap.Predictor(tmp_path / "cache")
+    with pytest.raises(loopmap.WindowTooLarge):
+        predictor.predict(paths, features, lambda _: None)
+    assert [call[0][-2:] for call in backend.calls] == [(64, 96)]
+    assert backend.cleanups == [True]
+    assert not list((tmp_path / "cache").glob("*.npz"))

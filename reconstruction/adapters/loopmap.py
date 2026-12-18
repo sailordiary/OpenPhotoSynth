@@ -19,6 +19,14 @@ _SCHEDULES = ((512, "auto"), (384, "low_vram"), (256, "low_vram"))
 _CACHE_VERSION = "v1"
 
 
+STANDARD_VIEWS = 32
+LARGE_VIEWS = 96
+
+
+class WindowTooLarge(RuntimeError):
+    """Retry a large group with fewer views before reducing image resolution."""
+
+
 def _checkpoint():
     override = os.environ.get("PHOTOSYNTH_LOOPMAP_CHECKPOINT")
     if override:
@@ -142,6 +150,8 @@ class Predictor:
                 return cameras
             gc.collect()
             torch.cuda.empty_cache()
+            if len(paths) > STANDARD_VIEWS:
+                raise WindowTooLarge("LoopMap 大窗口超出 GPU 显存")
         raise RuntimeError("LoopMap 在三个输入分辨率下均超出 GPU 显存")
 
     def _infer(self, paths, dimensions, size, rectangles, schedule, progress):

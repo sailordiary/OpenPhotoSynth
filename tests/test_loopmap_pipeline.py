@@ -87,3 +87,75 @@ def test_auto_does_not_enable_loopmap_implicitly(tmp_path, monkeypatch):
     monkeypatch.setattr(windows, "solve", stop)
     with pytest.raises(InterruptedError):
         solve([None, None], "classic", "auto", False, tmp_path, lambda *_: None)
+
+
+def _solve_sequence(monkeypatch, tmp_path, mode, groups, *, fail_at=None):
+    calls, stages = [], []
+
+    class Predictor:
+        def __init__(self, cache):
+            self.stats = {}
+
+        def predict(self, paths, data, progress):
+            calls.append(paths)
+            progress(0.7)
+            if len(calls) == fail_at:
+                raise loopmap.WindowTooLarge()
+            cameras = []
+            for i in paths:
+                pose = np.eye(4)
+                pose[0, 3] = i
+                cameras.append(
+                    dict(
+                        c2w=pose,
+                        k=np.array([200, 200, 120, 90]),
+                        depth=np.ones((12, 16), np.float32),
+                    )
+                )
+            progress(1)
+            return cameras
+
+    monkeypatch.setattr(loopmap, "Predictor", Predictor)
+    ids = list(range(sum(map(len, groups))))
+    links = [{} for _ in ids]
+    for group in groups:
+        for i, j in zip(group, group[1:]):
+            links[i][j] = links[j][i] = SimpleNamespace(score=i + 1)
+    result, stats = windows.solve(
+        ids,
+        [SimpleNamespace(width=240, height=180)] * len(ids),
+        groups,
+        links,
+        mode,
+        tmp_path,
+        lambda f, _: stages.append(f),
+        backend="loopmap",
+    )
+    assert stages == sorted(stages) and stages[-1] == 1
+    assert list(map(list, result)) == [windows.connected_order(g, links, mode) for g in groups]
+    return calls, stats
+
+
+@pytest.mark.parametrize("mode", ["walk", "classic"])
+def test_large_window_is_default_per_connected_group(tmp_path, monkeypatch, mode):
+    groups = [list(range(1000)), list(range(1000, 1041))]
+    calls, stats = _solve_sequence(monkeypatch, tmp_path, mode, groups)
+    assert list(map(len, calls)) == [96] * 11 + [76, 32, 17]
+    assert calls[0][-12:] == calls[1][:12]
+    assert stats["loopmapWindowLimit"] == 96
+    assert stats["alignedWindows"] == 12
+    assert stats["loopmapWindowRetries"] == 0
+
+
+@pytest.mark.parametrize("mode", ["spin", "wall"])
+def test_other_capture_modes_keep_short_windows(tmp_path, monkeypatch, mode):
+    calls, _ = _solve_sequence(monkeypatch, tmp_path, mode, [list(range(96))])
+    assert list(map(len, calls)) == [32, 32, 32, 24]
+
+
+def test_oom_retries_same_span_without_losing_overlap(tmp_path, monkeypatch):
+    ids = list(range(200))
+    calls, stats = _solve_sequence(monkeypatch, tmp_path, "walk", [ids], fail_at=2)
+    assert calls[:3] == [ids[:96], ids[84:180], ids[88:120]]
+    assert stats["loopmapWindowRetries"] == 1
+    assert stats["loopmapWindows"] == len(calls) - 1

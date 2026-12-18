@@ -7,6 +7,7 @@ from itertools import combinations
 import cv2 as cv
 import numpy as np
 
+from ..adapters import loopmap
 from .guided import proper_rotation
 from .structure import connected_order
 
@@ -68,8 +69,7 @@ def _transform(camera, alignment):
 
 def solve(paths, features, groups, links, mode, cache, progress, *, backend="solv3r"):
     if backend == "loopmap":
-        from reconstruction.adapters.loopmap import Predictor
-
+        Predictor = loopmap.Predictor
         name = "LoopMap"
     elif backend == "solv3r":
         from reconstruction.adapters.solv3r import Predictor
@@ -80,26 +80,46 @@ def solve(paths, features, groups, links, mode, cache, progress, *, backend="sol
     predictor = Predictor(cache)
     window_key = f"{backend}Windows"
     solved, counts = [], {window_key: 0, "alignedWindows": 0, "rejectedAlignments": 0}
-    if backend == "loopmap":
-        counts["loopmapStats"] = []
     ordered_groups = [connected_order(group, links, mode) for group in groups if len(group) >= 2]
-    count = sum(1 + max(0, (len(order) - 32 + 23) // 24) for order in ordered_groups)
-    completed = 0
+    limit = loopmap.STANDARD_VIEWS
+    if backend == "loopmap":
+        if mode in {"walk", "classic"} and any(
+            len(group) >= loopmap.LARGE_VIEWS for group in ordered_groups
+        ):
+            limit = loopmap.LARGE_VIEWS
+        counts.update(loopmapStats=[], loopmapWindowLimit=limit, loopmapWindowRetries=0)
+    total = sum(map(len, ordered_groups))
+    complete = 0
+    high_water = 0.0
     for order in ordered_groups:
         cameras = {}
-        for start in range(0, len(order), 24):
-            window = order[start : start + 32]
-            if start and all(i in cameras for i in window):
-                break
-            if len(window) < 2:
-                break
-            curves = predictor.predict(
-                [paths[i] for i in window],
-                [features[i] for i in window],
-                lambda f: progress(
-                    (completed + f) / count, f"{name} 拟合局部窗口 · {completed + 1}/{count}"
-                ),
-            )
+        covered = 0
+        while covered < len(order):
+            large = limit == loopmap.LARGE_VIEWS and len(order) >= limit
+            size, overlap = (limit, 12) if large else (loopmap.STANDARD_VIEWS, 8)
+            start = max(0, covered - overlap)
+            window = order[start : start + size]
+            added = len(window) - (covered - start)
+
+            def notify(fraction):
+                nonlocal high_water
+                high_water = max(high_water, (complete + added * fraction) / total)
+                progress(high_water, f"{name} 拟合局部窗口 · {complete + added}/{total} 张")
+
+            try:
+                curves = predictor.predict(
+                    [paths[i] for i in window],
+                    [features[i] for i in window],
+                    notify,
+                )
+            except loopmap.WindowTooLarge:
+                if not large or len(window) <= loopmap.STANDARD_VIEWS:
+                    raise
+                # Retry the same uncovered span and preserve a common set of
+                # cameras for the next similarity transform.
+                limit = loopmap.STANDARD_VIEWS
+                counts["loopmapWindowRetries"] += 1
+                continue
             if backend == "loopmap":
                 counts["loopmapStats"].append(dict(predictor.stats, views=len(window)))
             values = dict(zip(window, curves, strict=True))
@@ -133,10 +153,9 @@ def solve(paths, features, groups, links, mode, cache, progress, *, backend="sol
                     counts["alignedWindows"] += 1
             for i, c in values.items():
                 cameras.setdefault(i, c)
-            completed += 1
+            covered += added
+            complete += added
             counts[window_key] += 1
-            if start + 32 >= len(order):
-                break
         if len(cameras) >= 2:
             solved.append(cameras)
     predictor.model = None

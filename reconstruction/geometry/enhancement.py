@@ -33,13 +33,37 @@ def close_groups(models, data, paths, original, report, mode, cache, visual, pro
                 cache,
                 visual,
                 lambda _, stage: progress(0.86, stage),
+                report=report,
             )
             if candidates:
                 candidates = [e for e in candidates if original[e.a] != original[e.b]]
-                models, _ = bridges.fuse(models, candidates, original, data)
-                bridge_edges = [
-                    e for _, _, local in models for e in local if original[e.a] != original[e.b]
-                ]
+                if mode == "classic":
+                    from . import repeated_views, submap_graph
+
+                    def retry(rejected):
+                        if visual is None or report.get("requestedBackend") != "loopmap":
+                            return None
+                        return repeated_views.retry(
+                            models,
+                            rejected,
+                            visual,
+                            original,
+                            data,
+                            paths,
+                            cache,
+                            lambda stage: progress(0.86, stage),
+                            report,
+                        )
+
+                    models, accepted = submap_graph.fuse(
+                        models, candidates, original, data, report, retry=retry
+                    )
+                    bridge_edges.extend(accepted)
+                else:
+                    models, _ = bridges.fuse(models, candidates, original, data)
+                    bridge_edges = [
+                        e for _, _, local in models for e in local if original[e.a] != original[e.b]
+                    ]
     except InterruptedError:
         raise
     except (
@@ -63,7 +87,19 @@ def _trusted_edges(candidate, bridge_edges, original, data):
     cameras, points, _ = candidate
     checked = bridges.validate(cameras, bridge_edges, original, data)
     # Validate a bridge against independently triangulated points.
-    independent = [(x, t) for x, t in points if len({original[i] for i in t}) == 1]
+    independent = []
+    split = []
+    for xyz, track in points:
+        labels = {original[i] for i in track}
+        if len(labels) == 1:
+            independent.append((xyz, track))
+        else:
+            for label in labels:
+                local = {i: k for i, k in track.items() if i in cameras and original[i] == label}
+                if len(local) >= 2:
+                    split.append(local)
+    if split:
+        independent.extend(structure.triangulate_tracks(cameras, data, split))
     return bridges.validate_spatial(cameras, checked, original, data, independent)
 
 
@@ -110,7 +146,13 @@ def refine_geometry(models, data, paths, cache, report, progress, bridge_edges, 
         for cameras, points, local in models
     ]
     adjusted, refined = refine_models(
-        inputs, data, paths, cache, warnings, lambda f, stage: progress(0.89 + 0.075 * f, stage)
+        inputs,
+        data,
+        paths,
+        cache,
+        warnings,
+        lambda f, stage: progress(0.89 + 0.075 * f, stage),
+        groups=original if bridge_edges else None,
     )
 
     def supported_groups(candidate):

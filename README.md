@@ -58,14 +58,14 @@ The screenshots use 80 sampled [TUM RGB-D](https://cvg.cit.tum.de/data/datasets/
 
 ## Reconstruction engines
 
-**Auto** tries Solv3R and can fall back to PyCOLMAP. **Geometry** uses CPU feature matching and geometric registration. **LoopMap** is opt-in. Panorama always solves for rotation, so its sphere has no metric depth. The viewer GPU switch affects only browser rendering.
+**Auto** tries Solv3R and can fall back to PyCOLMAP. **Geometry** uses CPU feature matching and geometric registration. **LoopMap** is opt-in. Classic and Walk use 96-view windows by default for connected groups of at least 96 photos and retry with smaller windows if GPU memory runs out. Panorama always solves for rotation, so its sphere has no metric depth. The viewer GPU switch affects only browser rendering.
 
 | Engine | 1,000-frame TUM Walk solve time | Camera position RMSE | Peak GPU memory |
 | --- | ---: | ---: | ---: |
 | Solv3R | 63.57 s | 0.961 m | 1,970 MiB |
 | LoopMap | 221.02 s | 0.070 m | 4,582 MiB |
 
-These are single cold-cache runs on an RTX 4090 D, without optional refinement. Solv3R ran faster on this sequence. LoopMap tracked the reference trajectory more closely. [Seven comparisons and methodology, in Chinese](docs/loopmap.md) · [Machine-readable results](docs/loopmap-results.json)
+These are single cold-cache runs with the original 32-view windows on an RTX 4090 D, without optional refinement. Solv3R ran faster on this sequence. LoopMap tracked the reference trajectory more closely. [Seven comparisons and methodology, in Chinese](docs/loopmap.md) · [Machine-readable results](docs/loopmap-results.json)
 
 ### Optional GPU setup
 

@@ -97,6 +97,10 @@ def triangulate(cameras, features, edges, limit=42000):
         select = np.linspace(0, len(rest) - 1, limit - len(longest), dtype=int)
         candidates = longest + [rest[i] for i in select]
 
+    return triangulate_tracks(cameras, features, candidates)
+
+
+def triangulate_tracks(cameras, features, candidates):
     points = []
     for size in range(2, 13):
         bag = []

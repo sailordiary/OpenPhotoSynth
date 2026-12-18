@@ -84,7 +84,7 @@ def _depth_scale(z, camera, reference, image):
     return output.astype(np.float32)
 
 
-def refine_models(models, data, paths, cache, warnings, progress):
+def refine_models(models, data, paths, cache, warnings, progress, *, groups=None):
     result, metrics = [], {}
     ba_models, ba_failed = 0, False
     for n, (cameras, points, edges) in enumerate(models):
@@ -95,6 +95,7 @@ def refine_models(models, data, paths, cache, warnings, progress):
                     points,
                     data,
                     lambda f: progress(0.42 * (n + f) / len(models), "BAE 优化相机和三维特征点"),
+                    groups=groups,
                 )
                 if change is not None:
                     ba_models += 1

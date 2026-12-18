@@ -19,7 +19,7 @@ from zipfile import BadZipFile
 import cv2 as cv
 import numpy as np
 
-from . import bridges, structure
+from . import bridges, sim3, structure
 from .features import Edge, atomic_npz, file_key
 
 SIDE = 960
@@ -172,6 +172,10 @@ class Link:
     fit: list
     check: list
 
+    @property
+    def weight(self):
+        return sum(len(pair[2]) for pair in self.fit)
+
 
 def _measure(i, j, frames, views):
     # Split by camera, so even repeated keypoints never leak into the test pairs.
@@ -191,7 +195,7 @@ def _fit_link(i, j, frames, fit, check):
     if mat is None or mask.mean() < 0.65:
         return None
     keep = mask.ravel() > 0
-    transform = bridges._sim3(frames[j].world(y[keep]), frames[i].world(x[keep]))
+    transform = sim3.estimate(frames[j].world(y[keep]), frames[i].world(x[keep]))
     if not 0.002 < transform[0] < 500:
         return None
     return Link(i, j, transform, fit, check)
@@ -249,26 +253,10 @@ def _write_matches(path, link):
         pass
 
 
-def _inverse(t):
-    s, r, d = t
-    return 1 / s, r.T, -r.T @ d / s
-
-
-def _compose(a, b):
-    s, r, t = a
-    u, v, w = b
-    return s * u, r @ v, s * r @ w + t
-
-
-def _apply(t, x):
-    s, r, d = t
-    return s * x @ r.T + d
-
-
 def _held_out(link, poses, frames):
     i, j = link.i, link.j
     x, y = [np.concatenate([p[k] for p in link.check]) for k in (2, 3)]
-    diff = _apply(poses[i], frames[i].world(x)) - _apply(poses[j], frames[j].world(y))
+    diff = sim3.apply(poses[i], frames[i].world(x)) - sim3.apply(poses[j], frames[j].world(y))
     return np.linalg.norm(diff, axis=1) / (poses[i][0] * frames[i].radius)
 
 
@@ -284,52 +272,19 @@ def _optimize(poses, links, root, frames):
     # the arbitrary distance from a submap origin to its landmarks biases
     # the translation penalty when scales and rotations change.
     origins = {i: (1.0, np.eye(3), frames[i].center) for i in poses}
-    seed = {i: _compose(t, origins[i]) for i, t in poses.items()}
+    seed = {i: sim3.compose(t, origins[i]) for i, t in poses.items()}
     constraints = [
-        (e.i, e.j, _compose(_inverse(origins[e.i]), _compose(e.transform, origins[e.j])))
+        (
+            e.i,
+            e.j,
+            sim3.compose(sim3.inverse(origins[e.i]), sim3.compose(e.transform, origins[e.j])),
+        )
         for e in links
     ]
     optimized, meta = optimize_graph(
         seed, constraints, gauge=root, translation_unit=2 / frames[root].radius
     )
-    return {i: _compose(t, _inverse(origins[i])) for i, t in optimized.items()}, meta
-
-
-def _components(links):
-    pending = sorted(links, key=lambda e: -sum(len(p[2]) for p in e.fit))
-    while pending:
-        root = pending[0].i
-        poses = {root: (1.0, np.eye(3), np.zeros(3))}
-        while True:
-            for edge in pending:
-                i, j = edge.i, edge.j
-                if (i in poses) == (j in poses):
-                    continue
-                if i in poses:
-                    poses[j] = _compose(poses[i], edge.transform)
-                else:
-                    poses[i] = _compose(poses[j], _inverse(edge.transform))
-                break
-            else:
-                break
-        yield root, poses, [e for e in pending if e.i in poses]
-        pending = [e for e in pending if e.i not in poses]
-
-
-def _materialize(poses, models):
-    cameras, points, edges = {}, [], []
-    for index, t in poses.items():
-        local, landmarks, local_edges = models[index]
-        for i, c in local.items():
-            pose = c["c2w"].copy()
-            pose[:3, :3] = t[1] @ pose[:3, :3]
-            pose[:3, 3] = _apply(t, pose[:3, 3])
-            cameras[i] = dict(c, c2w=pose)
-            if c.get("depth") is not None:
-                cameras[i]["depth"] = (t[0] * c["depth"]).astype(np.float32)
-        points.extend((_apply(t, x), track) for x, track in landmarks)
-        edges.extend(local_edges)
-    return cameras, points, edges
+    return {i: sim3.compose(t, sim3.inverse(origins[i])) for i, t in optimized.items()}, meta
 
 
 def _append_pairs(pairs, features, paths):
@@ -405,7 +360,7 @@ def close(models, features, paths, original, report, progress, *, cache=None):
             links.append(link)
     views.clear()
     merged, accepted, used = [], [], set()
-    for root, poses, component in _components(links):
+    for root, poses, component in sim3.components(links):
 
         def check(solution):
             return np.array([np.median(_held_out(link, solution, frames)) for link in component])
@@ -437,7 +392,7 @@ def close(models, features, paths, original, report, progress, *, cache=None):
         # Never overwrite poses when merging a connected component.
         if sum(len(models[i][0]) for i in poses) != len({k for i in poses for k in models[i][0]}):
             continue
-        cameras, points, edges = _materialize(poses, models)
+        cameras, points, edges = sim3.materialize(poses, models)
         fit = _append_pairs([p for link in component for p in link.fit], features, paths)
         verified = bridges.validate(cameras, fit, original, features)
         verified = bridges.validate_spatial(cameras, verified, original, features, points)

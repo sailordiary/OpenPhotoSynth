@@ -7,7 +7,7 @@ import pytest
 from scipy.spatial.transform import Rotation
 
 from reconstruction.geometry import loop_closure as lc
-from reconstruction.geometry import structure
+from reconstruction.geometry import sim3, structure
 
 
 def test_rectified_chart_projects_to_original_pixels_and_rejects_nonplanar_cloud():
@@ -35,14 +35,14 @@ def test_components_keep_separate_gauges_and_do_not_invent_loops():
         return lc.Link(i, j, (1.0, np.eye(3), np.array([delta, 0.0, 0.0])), [], [])
 
     links = [link(1, 0, -2), link(1, 2, 1), link(2, 0, -3), link(4, 5, 4)]
-    graphs = list(lc._components(links))
+    graphs = list(sim3.components(links))
     assert len(graphs) == 2
     assert [len(e) - len(p) + 1 for _, p, e in graphs] == [1, 0]
     for root, poses, edges in graphs:
         np.testing.assert_allclose(poses[root][2], 0)
         for edge in edges:
             np.testing.assert_allclose(
-                lc._compose(poses[edge.i], edge.transform)[2], poses[edge.j][2]
+                sim3.compose(poses[edge.i], edge.transform)[2], poses[edge.j][2]
             )
 
 
@@ -52,7 +52,7 @@ def test_graph_solver_distributes_a_real_closure_error_with_fixed_gauge():
         lc.Link(i, j, (1.0, np.eye(3), np.array([d, 0.0, 0.0])), [], [])
         for i, j, d in [(0, 1, 1.0), (1, 2, 1.0), (0, 2, 2.04)]
     ]
-    root, poses, edges = next(lc._components(links))
+    root, poses, edges = next(sim3.components(links))
     try:
         adjusted, meta = lc._optimize(poses, edges, root, frames)
     except ModuleNotFoundError as exc:

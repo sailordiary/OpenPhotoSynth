@@ -58,14 +58,14 @@ cd OpenPhotoSynth
 
 ## 重建引擎
 
-「自动选择」优先尝试 Solv3R，可回退到 PyCOLMAP。「几何重建」使用 CPU 特征匹配和几何配准。LoopMap 需要手动选择。全景始终采用定点旋转求解，其参考球面没有真实尺度深度。查看器的 GPU 开关仅控制浏览器渲染。
+「自动选择」优先尝试 Solv3R，可回退到 PyCOLMAP。「几何重建」使用 CPU 特征匹配和几何配准。LoopMap 需要手动选择。Classic 和 Walk 中至少 96 张照片的连通组默认启用 96 张窗口，显存不足时自动缩窗。全景始终采用定点旋转求解，其参考球面没有真实尺度深度。查看器的 GPU 开关仅控制浏览器渲染。
 
 | 引擎 | TUM 千帧 Walk 求解时间 | 相机位置 RMSE | 显存峰值 |
 | --- | ---: | ---: | ---: |
 | Solv3R | 63.57 秒 | 0.961 m | 1,970 MiB |
 | LoopMap | 221.02 秒 | 0.070 m | 4,582 MiB |
 
-以上是 RTX 4090 D 上各一次冷缓存运行的结果，均关闭了可选精修。在这组序列上，Solv3R 更快，LoopMap 的轨迹更接近真值。[七组对比和测试方法](docs/loopmap.md) · [测试数据](docs/loopmap-results.json)
+以上是原 32 张窗口在 RTX 4090 D 上各一次冷缓存运行的结果，均关闭了可选精修。在这组序列上，Solv3R 更快，LoopMap 的轨迹更接近真值。[七组对比和测试方法](docs/loopmap.md) · [测试数据](docs/loopmap-results.json)
 
 ### 可选 GPU 配置
 

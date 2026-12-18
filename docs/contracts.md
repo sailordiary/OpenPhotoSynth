@@ -42,3 +42,5 @@ A project includes `id`, `title`, `mode`, ISO dates `created` and `updated`, `as
 A job includes `id`, `backend`, `status`, `progress` from 0 to 100, `stage`, and an optional `error`. Status values are `queued`, `running`, `paused`, `failed`, `cancelled`, and `done`. API errors include a `detail` field.
 
 `job.backend` and `report.requestedBackend` preserve the request. `report.backend` lists methods retained after verification. For LoopMap, `report.loopmapWindows` counts windows and `report.loopmapStats` lists per-window views, steps, stopping, resolution, schedule, cache hits, and retries after running out of memory. Panorama uses the fixed-center rotational solver.
+
+For LoopMap, `report.loopmapWindowLimit` gives the initial view limit and `report.loopmapWindowRetries` counts retries with fewer views. Per-window `oomRetries` counts resolution reductions. In Classic, `report.mixedWindowRetry` is present when the solver revisits a candidate group pair. Its `accepted` flag records whether the proposed link survived triangulation. Older reports may omit these fields.
